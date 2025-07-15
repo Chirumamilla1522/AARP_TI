@@ -644,19 +644,46 @@ def create_theme_clustering_analysis(results, api_keys):
         # Get hierarchical clustering results
         if 'hierarchical' in clustering_data:
             hier_data = clustering_data['hierarchical']
-            clusters = hier_data.get('clusters', {})
+            
+            # Check if we have cluster_labels instead of pre-made clusters
+            if 'cluster_labels' in hier_data and 'clusters' not in hier_data:
+                # Convert cluster_labels to actual clusters with theme names
+                cluster_labels = hier_data['cluster_labels']
+                
+                # Count theme frequencies
+                from collections import Counter
+                all_themes = []
+                for article in results.articles:
+                    if article.themes:
+                        all_themes.extend(article.themes)
+                theme_counts = Counter(all_themes)
+                unique_themes = list(set(all_themes))
+                
+                # Map labels to themes
+                clusters = {}
+                for i, label in enumerate(cluster_labels):
+                    if i < len(unique_themes):  # Safety check
+                        theme = unique_themes[i]
+                        if label not in clusters:
+                            clusters[label] = []
+                        clusters[label].append(theme)
+                
+            else:
+                # Use pre-made clusters if available
+                clusters = hier_data.get('clusters', {})
+                
+                # Count theme frequencies
+                from collections import Counter
+                all_themes = []
+                for article in results.articles:
+                    if article.themes:
+                        all_themes.extend(article.themes)
+                theme_counts = Counter(all_themes)
+            
             n_clusters = hier_data.get('optimal_clusters', len(clusters))
             
-            # Generate cluster names using LLM (adding this to the original system)
+            # Generate cluster names using LLM
             cluster_names = generate_cluster_names_with_llm(clusters, api_keys)
-            
-            # Count theme frequencies
-            from collections import Counter
-            all_themes = []
-            for article in results.articles:
-                if article.themes:
-                    all_themes.extend(article.themes)
-            theme_counts = Counter(all_themes)
             
             return {
                 'clusters': clusters,
@@ -664,7 +691,6 @@ def create_theme_clustering_analysis(results, api_keys):
                 'theme_counts': theme_counts,
                 'n_clusters': n_clusters,
                 'clustering_method': 'Hierarchical (Advanced)',
-                'silhouette_score': hier_data.get('silhouette_score', 0),
                 'advanced_metrics': {
                     'total_themes': len(set(all_themes)),
                     'outliers': 0,  # Hierarchical doesn't have outliers
@@ -762,7 +788,169 @@ def create_simple_theme_clustering(results, api_keys):
         return None
 
 def create_theme_network_visualization(results):
-    """Create interactive theme network visualization"""
+    """Create theme network visualization using the EXACT same method as advanced clustering system"""
+    if not results or not results.articles:
+        return None
+    
+    try:
+        # Use the EXACT same approach as advanced_clustering.py
+        from advanced_clustering import AdvancedContentClustering
+        import networkx as nx
+        
+        # Convert articles to dict format (same as clustering)
+        articles_dict = []
+        for article in results.articles:
+            articles_dict.append({
+                'title': article.title,
+                'themes': article.themes or [],
+                'url': article.url,
+                'content': getattr(article, 'content', ''),
+                'category': getattr(article, 'category', ''),
+                'word_count': getattr(article, 'word_count', 0),
+                'publish_date': getattr(article, 'publish_date', '')
+            })
+        
+        if len(articles_dict) < 2:
+            return None
+        
+        # Initialize advanced clustering
+        advanced_clustering = AdvancedContentClustering({})
+        
+        # Build knowledge graph using the EXACT same method
+        G = advanced_clustering.build_knowledge_graph(articles_dict)
+        
+        if not G or G.number_of_nodes() == 0:
+            return None
+        
+        # Extract only theme nodes for visualization (filter out article nodes)
+        theme_nodes = [node for node, data in G.nodes(data=True) if data.get('type') == 'theme']
+        
+        if len(theme_nodes) < 2:
+            return None
+        
+        # Create subgraph with only themes and their connections
+        theme_subgraph = G.subgraph(theme_nodes).copy()
+        
+        # Create interactive plot using Plotly (same style as before but with real network data)
+        pos = nx.spring_layout(theme_subgraph, k=2, iterations=100) if len(theme_subgraph.edges()) > 0 else nx.circular_layout(theme_subgraph)
+        
+        # Prepare edge traces
+        edge_x = []
+        edge_y = []
+        edge_weights = []
+        
+        for edge in theme_subgraph.edges(data=True):
+            x0, y0 = pos[edge[0]]
+            x1, y1 = pos[edge[1]]
+            edge_x.extend([x0, x1, None])
+            edge_y.extend([y0, y1, None])
+            edge_weights.append(edge[2].get('weight', 1))
+        
+        edge_trace = go.Scatter(
+            x=edge_x, y=edge_y,
+            line=dict(width=2, color='lightgray'),
+            hoverinfo='none',
+            mode='lines'
+        )
+        
+        # Prepare node traces
+        node_x = []
+        node_y = []
+        node_text = []
+        node_sizes = []
+        node_colors = []
+        hover_text = []
+        
+        # Count theme frequencies from original articles
+        from collections import Counter
+        all_themes = []
+        for article in results.articles:
+            if article.themes:
+                all_themes.extend(article.themes)
+        theme_counts = Counter(all_themes)
+        
+        for node in theme_subgraph.nodes():
+            x, y = pos[node]
+            node_x.append(x)
+            node_y.append(y)
+            node_text.append(node[:20] + "..." if len(node) > 20 else node)
+            
+            # Get theme frequency
+            theme_frequency = theme_counts.get(node, 1)
+            node_sizes.append(max(20, min(60, theme_frequency * 8)))
+            
+            # Color nodes based on connectivity
+            connections = len(list(theme_subgraph.neighbors(node)))
+            if connections == 0:
+                node_colors.append('lightcoral')  # Isolated themes
+            elif connections <= 2:
+                node_colors.append('lightblue')   # Lightly connected
+            else:
+                node_colors.append('darkblue')    # Highly connected
+            
+            hover_text.append(f"{node}<br>Frequency: {theme_frequency}<br>Connections: {connections}")
+        
+        node_trace = go.Scatter(
+            x=node_x, y=node_y,
+            mode='markers+text',
+            hoverinfo='text',
+            hovertext=hover_text,
+            text=node_text,
+            textposition="middle center",
+            textfont=dict(size=10),
+            marker=dict(
+                size=node_sizes,
+                color=node_colors,
+                line=dict(width=2, color='white'),
+                opacity=0.8
+            )
+        )
+        
+        # Calculate network metrics for LLM description
+        network_metrics = {
+            'total_nodes': len(theme_subgraph.nodes()),
+            'total_edges': len(theme_subgraph.edges()),
+            'density': nx.density(theme_subgraph),
+            'connected_components': nx.number_connected_components(theme_subgraph),
+            'average_clustering': nx.average_clustering(theme_subgraph),
+            'most_connected_themes': sorted([(node, len(list(theme_subgraph.neighbors(node)))) 
+                                           for node in theme_subgraph.nodes()], 
+                                          key=lambda x: x[1], reverse=True)[:5]
+        }
+        
+        # Create figure
+        fig = go.Figure(data=[edge_trace, node_trace] if len(theme_subgraph.edges()) > 0 else [node_trace],
+                       layout=go.Layout(
+                        title='Theme Network Analysis (Knowledge Graph)',
+                        titlefont_size=16,
+                        showlegend=False,
+                        hovermode='closest',
+                        margin=dict(b=20,l=5,r=5,t=40),
+                        annotations=[ dict(
+                            text=f"Nodes: {network_metrics['total_nodes']} | Connections: {network_metrics['total_edges']} | Components: {network_metrics['connected_components']}",
+                            showarrow=False,
+                            xref="paper", yref="paper",
+                            x=0.005, y=-0.002 ) ],
+                        xaxis=dict(showgrid=False, zeroline=False, showticklabels=False),
+                        yaxis=dict(showgrid=False, zeroline=False, showticklabels=False))
+                        )
+        
+        # Add network metrics for LLM analysis
+        fig.network_metrics = network_metrics
+        fig.graph_data = theme_subgraph
+        
+        return fig
+        
+    except ImportError:
+        logger.warning("Advanced clustering not available, falling back to simple network")
+        return create_simple_theme_network(results)
+    except Exception as e:
+        logger.error(f"Advanced network creation failed: {e}")
+        return create_simple_theme_network(results)
+
+
+def create_simple_theme_network(results):
+    """Simple theme network fallback (original implementation)"""
     if not results or not results.articles:
         return None
     
@@ -819,14 +1007,12 @@ def create_theme_network_visualization(results):
         # Prepare edge traces
         edge_x = []
         edge_y = []
-        edge_weights = []
         
         for edge in G.edges():
             x0, y0 = pos[edge[0]]
             x1, y1 = pos[edge[1]]
             edge_x.extend([x0, x1, None])
             edge_y.extend([y0, y1, None])
-            edge_weights.append(G[edge[0]][edge[1]]['weight'])
         
         edge_trace = go.Scatter(
             x=edge_x, y=edge_y,
@@ -847,9 +1033,9 @@ def create_theme_network_visualization(results):
             x, y = pos[node]
             node_x.append(x)
             node_y.append(y)
-            node_text.append(node[:20] + "..." if len(node) > 20 else node)  # Truncate long themes
+            node_text.append(node[:20] + "..." if len(node) > 20 else node)
             node_size = G.nodes[node]['size']
-            node_sizes.append(max(20, min(60, node_size * 8)))  # Scale size with limits
+            node_sizes.append(max(20, min(60, node_size * 8)))
             
             # Color nodes based on connectivity
             connections = len(list(G.neighbors(node)))
@@ -899,7 +1085,7 @@ def create_theme_network_visualization(results):
         return fig
         
     except Exception as e:
-        logger.error(f"Theme network creation failed: {e}")
+        logger.error(f"Simple theme network creation failed: {e}")
         return None
 
 
@@ -1001,6 +1187,71 @@ def create_semantic_theme_network(theme_counts):
         logger.error(f"Semantic theme network creation failed: {e}")
         return None
 
+
+def generate_network_description_with_llm(network_metrics, api_keys):
+    """Generate meaningful network description using LLM"""
+    if not network_metrics:
+        return "Network analysis completed."
+    
+    # Try to use available LLM providers
+    for provider, key in api_keys.items():
+        if not key:
+            continue
+            
+        try:
+            most_connected = network_metrics.get('most_connected_themes', [])
+            top_connections = [f"{theme} ({connections} connections)" for theme, connections in most_connected[:3]]
+            
+            prompt = f"""
+            Analyze this theme network and provide a brief executive summary (2-3 sentences):
+            
+            Network Statistics:
+            - Total themes: {network_metrics['total_nodes']}
+            - Connections: {network_metrics['total_edges']}
+            - Network density: {network_metrics['density']:.3f}
+            - Connected groups: {network_metrics['connected_components']}
+            - Most connected themes: {', '.join(top_connections)}
+            
+            Provide insights about:
+            1. How connected/fragmented the content topics are
+            2. What this suggests about content structure
+            3. Key theme relationships
+            
+            Keep it concise and business-focused.
+            """
+            
+            if provider == 'openai' and key:
+                import openai
+                client = openai.OpenAI(api_key=key)
+                
+                response = client.chat.completions.create(
+                    model="gpt-3.5-turbo",
+                    messages=[{"role": "user", "content": prompt}],
+                    max_tokens=150,
+                    temperature=0.3
+                )
+                return response.choices[0].message.content.strip()
+                
+            elif provider == 'gemini' and key:
+                import google.generativeai as genai
+                genai.configure(api_key=key)
+                model = genai.GenerativeModel('gemini-pro')
+                
+                response = model.generate_content(prompt)
+                return response.text.strip()
+                
+        except Exception as e:
+            logger.debug(f"Failed to generate network description with {provider}: {e}")
+            continue
+    
+    # Fallback description
+    density_desc = "highly interconnected" if network_metrics['density'] > 0.3 else "moderately connected" if network_metrics['density'] > 0.1 else "loosely connected"
+    
+    return f"""
+    Network analysis reveals {network_metrics['total_nodes']} themes with {network_metrics['total_edges']} connections, 
+    indicating a {density_desc} content structure across {network_metrics['connected_components']} topic groups.
+    """
+
 def display_analysis_results(results):
     """Display comprehensive analysis results"""
     if not results:
@@ -1055,17 +1306,27 @@ def display_analysis_results(results):
     clustering_results = create_theme_clustering_analysis(results, api_keys)
     
     if clustering_results:
-        st.markdown("**AI-Generated Cluster Names:**")
+        # Debug: Check if clusters have content
+        total_clustered_themes = sum(len(themes) for themes in clustering_results['clusters'].values())
         
-        # Display clusters with LLM-generated names
-        for cluster_id, themes in clustering_results['clusters'].items():
-            cluster_name = clustering_results['cluster_names'].get(cluster_id, f"Cluster {cluster_id}")
+        if total_clustered_themes == 0:
+            st.warning("⚠️ Clusters were created but contain no themes. This might be a data processing issue.")
+            st.markdown("**Debug Info:**")
+            st.write(f"- Number of clusters: {len(clustering_results['clusters'])}")
+            st.write(f"- Total unique themes available: {len(clustering_results['theme_counts'])}")
+            st.write(f"- Cluster IDs: {list(clustering_results['clusters'].keys())}")
+        else:
+            st.markdown("**🤖 AI-Generated Cluster Names:**")
             
-            with st.expander(f"🏷️ {cluster_name} ({len(themes)} themes)", expanded=False):
-                st.markdown("**Themes in this cluster:**")
-                for theme in themes:
-                    frequency = clustering_results['theme_counts'][theme]
-                    st.markdown(f"• {theme} (appears {frequency} times)")
+            # Display clusters with LLM-generated names
+            for cluster_id, themes in clustering_results['clusters'].items():
+                cluster_name = clustering_results['cluster_names'].get(cluster_id, f"Cluster {cluster_id}")
+                
+                with st.expander(f"🏷️ {cluster_name} ({len(themes)} themes)", expanded=False):
+                    st.markdown("**Themes in this cluster:**")
+                    for theme in themes:
+                        frequency = clustering_results['theme_counts'][theme]
+                        st.markdown(f"• {theme} (appears {frequency} times)")
         
         # Summary metrics with advanced clustering info
         col1, col2, col3, col4 = st.columns(4)
@@ -1092,11 +1353,7 @@ def display_analysis_results(results):
             with col2:
                 st.metric("Smallest Cluster", f"{metrics.get('smallest_cluster', 0)} themes")
         
-        # Quality metrics
-        if clustering_results.get('silhouette_score', 0) > 0:
-            score = clustering_results['silhouette_score']
-            quality = "Excellent" if score > 0.7 else "Good" if score > 0.5 else "Fair"
-            st.metric("Clustering Quality", f"{score:.3f} ({quality})")
+        # Remove clustering quality metric as requested
         
         # Explain clustering strategy
         total_themes = len(clustering_results['theme_counts'])
@@ -1140,6 +1397,13 @@ def display_analysis_results(results):
     if network_fig:
         st.plotly_chart(network_fig, use_container_width=True)
         
+        # Generate LLM description if network metrics are available
+        if hasattr(network_fig, 'network_metrics'):
+            api_keys = get_api_keys()
+            llm_description = generate_network_description_with_llm(network_fig.network_metrics, api_keys)
+            if llm_description and llm_description.strip():
+                st.info(f"🤖 **AI Network Analysis:** {llm_description}")
+        
         # Count unique themes for context
         all_themes = set()
         for article in results.articles:
@@ -1149,16 +1413,20 @@ def display_analysis_results(results):
         total_themes = len(all_themes)
         
         # Dynamic explanation based on network type
-        if "semantic similarity" in network_fig.layout.title.text:
+        if "Knowledge Graph" in network_fig.layout.title.text:
             st.markdown(f"""
-            **🌐 Semantic Similarity Network** (Found {total_themes} unique themes)
+            **🌐 Knowledge Graph Network** (Found {total_themes} unique themes)
             
-            When themes rarely co-occur in the same articles, we create connections based on semantic similarity:
-            - **Green nodes** represent individual themes (size = frequency)
-            - **Lines** connect themes that share common words
-            - **Layout** arranged for optimal readability
+            This network is built using the advanced clustering system's knowledge graph, 
+            which captures semantic relationships between themes.
             
-            This visualization helps identify themes that are conceptually related even if they don't appear together.
+            **How to read this network:**
+            - **Nodes (circles)** represent themes (size = frequency)
+            - **Lines** connect themes that are semantically related
+            - **Colors**: coral=isolated, light blue=lightly connected, dark blue=highly connected
+            - **Clusters** of connected themes indicate related topic areas
+            
+            This shows the relationships between different themes in your content based on semantic similarity.
             """)
         elif "frequency-based" in network_fig.layout.title.text:
             st.markdown(f"""
