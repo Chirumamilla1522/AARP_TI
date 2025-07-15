@@ -121,6 +121,7 @@ pip install -r requirements.txt
 
 For an easier, browser-based experience, use the Streamlit web interface:
 
+Users can easily access the web with the link: https://aarpti-yxhmivwjmga3quuxhcru9c.streamlit.app/ 
 ### 🚀 Quick Launch
 
 ```bash
