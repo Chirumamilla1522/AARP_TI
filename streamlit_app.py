@@ -475,10 +475,10 @@ def display_progress_updates(system, progress_bar, status_text):
 
 def create_theme_analysis_charts(results):
     """Create interactive charts for theme analysis"""
-    if not results or not results.get('theme_analysis'):
+    if not results or not results.theme_analysis:
         return None
     
-    theme_data = results['theme_analysis']
+    theme_data = results.theme_analysis
     
     # Top themes chart
     if 'top_themes' in theme_data:
@@ -501,14 +501,14 @@ def create_theme_analysis_charts(results):
 
 def create_word_cloud(results):
     """Create word cloud from themes"""
-    if not results or not results.get('articles'):
+    if not results or not results.articles:
         return None
     
     # Collect all themes
     all_themes = []
-    for article in results['articles']:
-        if article.get('themes'):
-            all_themes.extend(article['themes'])
+    for article in results.articles:
+        if article.themes:
+            all_themes.extend(article.themes)
     
     if not all_themes:
         return None
@@ -552,21 +552,20 @@ def display_analysis_results(results):
     col1, col2, col3, col4 = st.columns(4)
     
     with col1:
-        st.metric("Total Articles", results.get('total_articles', 0))
+        st.metric("Total Articles", results.total_articles)
     
     with col2:
-        successful_articles = len([a for a in results.get('articles', []) if a.get('themes')])
+        successful_articles = len([a for a in results.articles if a.themes])
         st.metric("Successful Extractions", successful_articles)
     
     with col3:
-        if results.get('theme_analysis', {}).get('top_themes'):
-            unique_themes = len(results['theme_analysis']['top_themes'])
+        if results.theme_analysis and results.theme_analysis.get('top_themes'):
+            unique_themes = len(results.theme_analysis['top_themes'])
             st.metric("Unique Themes", unique_themes)
     
     with col4:
-        articles = results.get('articles', [])
-        if articles:
-            avg_word_count = sum(a.get('word_count', 0) for a in articles) / len(articles)
+        if results.articles:
+            avg_word_count = sum(a.word_count or 0 for a in results.articles) / len(results.articles)
             st.metric("Avg Word Count", f"{avg_word_count:.0f}")
     
     # Theme analysis chart
@@ -591,17 +590,17 @@ def display_analysis_results(results):
     st.markdown("## 📋 Detailed Results")
     
     # Articles with themes
-    articles_with_themes = [a for a in results.get('articles', []) if a.get('themes')]
+    articles_with_themes = [a for a in results.articles if a.themes]
     
     if articles_with_themes:
         st.markdown('<h3 class="section-header">📄 Analyzed Articles</h3>', unsafe_allow_html=True)
         
         # Display articles in a more visually appealing way
         for i, article in enumerate(articles_with_themes, 1):
-            title = article.get('title', 'N/A')
-            themes = article.get('themes', [])
-            word_count = article.get('word_count', 0)
-            url = article.get('url', 'N/A')
+            title = article.title or 'N/A'
+            themes = article.themes or []
+            word_count = article.word_count or 0
+            url = article.url or 'N/A'
             
             # Create article card
             st.markdown(f"""
@@ -617,11 +616,13 @@ def display_analysis_results(results):
         with st.expander("📊 View as Table", expanded=False):
             df_data = []
             for article in articles_with_themes:
+                title = article.title or 'N/A'
+                title_display = title[:80] + '...' if len(title) > 80 else title
                 df_data.append({
-                    'Title': article.get('title', 'N/A')[:80] + '...' if len(article.get('title', '')) > 80 else article.get('title', 'N/A'),
-                    'Themes': ', '.join(article.get('themes', [])),
-                    'Word Count': article.get('word_count', 0),
-                    'URL': article.get('url', 'N/A')
+                    'Title': title_display,
+                    'Themes': ', '.join(article.themes or []),
+                    'Word Count': article.word_count or 0,
+                    'URL': article.url or 'N/A'
                 })
             
             df = pd.DataFrame(df_data)
@@ -640,7 +641,10 @@ def display_analysis_results(results):
         
         with col1:
             # JSON download
-            json_data = json.dumps(results, indent=2, ensure_ascii=False)
+            # Convert dataclass to dictionary for JSON serialization
+            from dataclasses import asdict
+            results_dict = asdict(results)
+            json_data = json.dumps(results_dict, indent=2, ensure_ascii=False)
             st.download_button(
                 label="📄 Download JSON",
                 data=json_data,
@@ -865,7 +869,7 @@ def main():
             st.session_state.analysis_complete = True
             
             # Success message
-            st.success(f"🎉 Successfully analyzed {results.get('total_articles', 0)} articles!")
+            st.success(f"🎉 Successfully analyzed {results.total_articles} articles!")
             
         except Exception as e:
             st.error(f"❌ Analysis failed: {str(e)}")
@@ -888,3 +892,4 @@ def main():
 
 if __name__ == "__main__":
     main() 
+            
