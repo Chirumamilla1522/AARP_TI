@@ -641,10 +641,51 @@ def display_analysis_results(results):
         
         with col1:
             # JSON download
-            # Convert dataclass to dictionary for JSON serialization
-            from dataclasses import asdict
-            results_dict = asdict(results)
-            json_data = json.dumps(results_dict, indent=2, ensure_ascii=False)
+            # Convert dataclass to dictionary with proper serialization
+            def make_serializable(obj):
+                """Convert objects to JSON serializable format"""
+                if hasattr(obj, '__dict__'):
+                    return obj.__dict__
+                elif isinstance(obj, (list, tuple)):
+                    return [make_serializable(item) for item in obj]
+                elif isinstance(obj, dict):
+                    return {key: make_serializable(value) for key, value in obj.items()}
+                elif hasattr(obj, 'isoformat'):  # datetime objects
+                    return obj.isoformat()
+                else:
+                    return obj
+            
+            try:
+                # Create a simplified version for JSON export
+                results_dict = {
+                    'analysis_date': results.analysis_date,
+                    'total_articles': results.total_articles,
+                    'articles': [
+                        {
+                            'title': article.title,
+                            'url': article.url,
+                            'themes': article.themes,
+                            'word_count': article.word_count,
+                            'author': article.author,
+                            'category': article.category,
+                            'publish_date': article.publish_date
+                        }
+                        for article in results.articles
+                    ],
+                    'theme_analysis': results.theme_analysis,
+                    'summary_stats': results.summary_stats
+                }
+                json_data = json.dumps(results_dict, indent=2, ensure_ascii=False)
+            except Exception as e:
+                # Fallback to a basic structure if there are still serialization issues
+                results_dict = {
+                    'analysis_date': str(results.analysis_date),
+                    'total_articles': results.total_articles,
+                    'articles': len(results.articles),
+                    'themes_extracted': len([a for a in results.articles if a.themes]),
+                    'error': f"Full export failed: {str(e)}"
+                }
+                json_data = json.dumps(results_dict, indent=2, ensure_ascii=False)
             st.download_button(
                 label="📄 Download JSON",
                 data=json_data,
@@ -892,4 +933,3 @@ def main():
 
 if __name__ == "__main__":
     main() 
-            
