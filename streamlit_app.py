@@ -44,7 +44,7 @@ except ImportError:
 
 # Page configuration
 st.set_page_config(
-    page_title="Universal Theme Extraction System",
+    page_title="Theme Extraction System",
     page_icon="🧠",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -243,6 +243,20 @@ st.markdown("""
         color: #0369a1;
         font-size: 0.95rem;
         line-height: 1.5;
+    }
+    
+    /* URL Input Styling */
+    .stTextInput > div > div > input {
+        font-size: 1.2rem !important;
+        padding: 1rem !important;
+        border-radius: 12px !important;
+        border: 2px solid #e5e7eb !important;
+        text-align: center !important;
+    }
+    
+    .stTextInput > div > div > input:focus {
+        border-color: #3b82f6 !important;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -644,7 +658,7 @@ def main():
     initialize_session_state()
     
     # Header
-    st.markdown('<h1 class="main-header">🧠 Universal Theme Extraction System</h1>', unsafe_allow_html=True)
+    st.markdown('<h1 class="main-header">🧠 Theme Extraction System</h1>', unsafe_allow_html=True)
     st.markdown('<p class="sub-header">Extract key themes from any website using AI-powered analysis</p>', unsafe_allow_html=True)
     
     # Feature highlights
@@ -670,12 +684,56 @@ def main():
     api_keys = create_api_key_sidebar()
     config = create_configuration_sidebar()
     
+    # Central URL Input Box
+    st.markdown('<h3 class="section-header">🌐 Enter Website URL to Analyze</h3>', unsafe_allow_html=True)
+    
+    # Create a prominent URL input section
+    url_container = st.container()
+    with url_container:
+        st.markdown("""
+        <div class="feature-box" style="text-align: center; padding: 2rem;">
+            <div class="feature-title" style="margin-bottom: 1rem;">🎯 Target Website</div>
+            <div class="feature-description" style="margin-bottom: 1.5rem;">
+                Enter the URL of the website you want to analyze for theme extraction
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        # URL input with better styling
+        url_input = st.text_input(
+            label="Website URL",
+            value=config.get('url', ''),
+            placeholder="https://www.example.com",
+            help="Enter the full URL including https://",
+            key="main_url_input",
+            label_visibility="collapsed"
+        )
+        
+        # Update config with the new URL
+        if url_input:
+            config['url'] = url_input
+        
+        # Analysis button
+        if url_input:
+            col1, col2, col3 = st.columns([1, 2, 1])
+            with col2:
+                start_analysis = st.button(
+                    "🚀 Start Theme Analysis",
+                    use_container_width=True,
+                    type="primary"
+                )
+                
+                if start_analysis:
+                    # Store that analysis was started from main button
+                    st.session_state.start_analysis_main = True
+                    st.rerun()
+    
     # Main content area
     if not config['url']:
         st.markdown("""
         <div class="info-card">
             <h3 style="color: #1f2937; margin-bottom: 1rem;">🚀 Getting Started</h3>
-            <p style="color: #4b5563; font-size: 1.1rem; margin-bottom: 1rem;">Welcome to the Universal Theme Extraction System! This tool analyzes articles from any website and extracts key themes using advanced AI.</p>
+            <p style="color: #4b5563; font-size: 1.1rem; margin-bottom: 1rem;">Welcome to the Theme Extraction System! This tool analyzes articles from any website and extracts key themes using advanced AI.</p>
             <p style="color: #1f2937; font-weight: 600; margin-bottom: 0.5rem;">To get started:</p>
             <ol style="color: #4b5563; margin-left: 1rem;">
                 <li style="margin-bottom: 0.5rem;">Enter at least one API key in the sidebar (optional but recommended)</li>
@@ -748,8 +806,14 @@ def main():
         **Timeout:** {config['timeout']}s
         """)
     
-    # Start analysis button
-    if st.button("🚀 Start Analysis", type="primary", use_container_width=True):
+    # Start analysis button (either from main button or sidebar)
+    main_button_clicked = getattr(st.session_state, 'start_analysis_main', False)
+    sidebar_button_clicked = st.button("🚀 Start Analysis", type="primary", use_container_width=True)
+    
+    if main_button_clicked or sidebar_button_clicked:
+        # Reset the main button state
+        if main_button_clicked:
+            st.session_state.start_analysis_main = False
         if not config['url'].startswith(('http://', 'https://')):
             st.error("Please enter a valid URL starting with http:// or https://")
             return
@@ -794,7 +858,7 @@ def main():
     st.markdown("---")
     st.markdown("""
     <div style="text-align: center; color: #666; margin-top: 2rem;">
-        <p>🧠 Universal Theme Extraction System | Built with Streamlit</p>
+        <p>🧠 Theme Extraction System | Built with Streamlit</p>
         <p>For technical support, check the <a href="https://github.com/your-repo">documentation</a></p>
     </div>
     """, unsafe_allow_html=True)
