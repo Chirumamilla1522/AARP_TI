@@ -419,6 +419,7 @@ The system generates various visualizations:
 ```bash
 python run_theme_analysis.py --log-level DEBUG
 ```
+```
 
 ## 📄 Additional Documentation
 
