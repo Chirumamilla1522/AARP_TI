@@ -1453,12 +1453,6 @@ def display_analysis_results(results):
             Built a hierarchy of {clustering_results['n_clusters']} clusters from {total_themes} themes, 
             showing natural groupings at different levels of granularity.
             """)
-        else:
-            st.info(f"""
-            📊 **Simple K-means Clustering** 
-            
-            Using {clustering_results['n_clusters']} clusters for {total_themes} themes as a reliable fallback method.
-            """)
     else:
         st.info("Not enough themes for clustering analysis (minimum 5 required)")
     
