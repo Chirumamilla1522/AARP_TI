@@ -317,7 +317,7 @@ def create_api_key_sidebar():
         st.sidebar.warning("⚠️ No API keys configured. Will use keyword extraction.")
     
     # API Key Information
-    with st.sidebar.expander("📋 How to Get API Keys", expanded=True):
+    with st.sidebar.expander("📋 How to Get API Keys", expanded=False):
         st.markdown("""
         <div style="text-align: center; margin-bottom: 1rem;">
             <h4 style="color: #1f2937; margin-bottom: 1rem;">🚀 Get Your API Keys</h4>
@@ -356,36 +356,11 @@ def create_api_key_sidebar():
     
     return api_keys
 
-def create_configuration_sidebar():
-    """Create sidebar for analysis configuration"""
-    st.sidebar.markdown("## ⚙️ Analysis Configuration")
+def create_simple_sidebar():
+    """Create simplified sidebar with just advanced options"""
     
-    # Website URL
-    url = st.sidebar.text_input(
-        "Website URL",
-        placeholder="https://www.example.com",
-        help="Enter the website URL you want to analyze"
-    )
-    
-    # Number of articles
-    max_articles = st.sidebar.slider(
-        "Number of Articles",
-        min_value=5,
-        max_value=100,
-        value=25,
-        step=5,
-        help="Number of articles to analyze (more articles = longer processing time)"
-    )
-    
-    # Link scope
-    restrict_to_section = st.sidebar.checkbox(
-        "Restrict to Section Only",
-        value=False,
-        help="Only analyze articles from the same URL path/section"
-    )
-    
-    # Advanced options
-    with st.sidebar.expander("🔧 Advanced Options"):
+    # Advanced options (collapsed by default)
+    with st.sidebar.expander("🔧 Advanced Options", expanded=False):
         request_delay = st.slider(
             "Request Delay (seconds)",
             min_value=0.5,
@@ -414,9 +389,6 @@ def create_configuration_sidebar():
         )
     
     return {
-        'url': url,
-        'max_articles': max_articles,
-        'restrict_to_section': restrict_to_section,
         'request_delay': request_delay,
         'timeout': timeout,
         'min_content_length': min_content_length
@@ -657,49 +629,38 @@ def main():
     """Main Streamlit application"""
     initialize_session_state()
     
-    # Header
-    st.markdown('<h1 class="main-header">🧠 Theme Extraction System</h1>', unsafe_allow_html=True)
-    st.markdown('<p class="sub-header">Extract key themes from any website using AI-powered analysis</p>', unsafe_allow_html=True)
+    # Compact Header
+    col1, col2 = st.columns([3, 1])
+    with col1:
+        st.markdown('<h1 class="main-header" style="margin-bottom: 0.5rem;">🧠 Theme Extraction System</h1>', unsafe_allow_html=True)
+        st.markdown('<p class="sub-header" style="margin-bottom: 1rem;">AI-powered theme extraction from any website</p>', unsafe_allow_html=True)
     
-    # Feature highlights
-    st.markdown("""
-    <div class="feature-box">
-        <div class="feature-title">🚀 Powerful AI-Driven Analysis</div>
-        <div class="feature-description">
-            Automatically scrape articles and extract meaningful themes using OpenAI, Google Gemini, or OpenRouter models
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-    
-    # Show system status
-    if not ADVANCED_ANALYTICS_AVAILABLE or not ADVANCED_CLUSTERING_AVAILABLE:
-        st.markdown("""
-        <div class="warning-card">
-            <strong>ℹ️ Streamlined Mode Active</strong><br>
-            Running in compatibility mode - some advanced features are disabled for better deployment compatibility
-        </div>
-        """, unsafe_allow_html=True)
+    with col2:
+        if not ADVANCED_ANALYTICS_AVAILABLE or not ADVANCED_CLUSTERING_AVAILABLE:
+            st.info("ℹ️ Streamlined Mode")
     
     # Sidebar configuration
     api_keys = create_api_key_sidebar()
-    config = create_configuration_sidebar()
+    advanced_config = create_simple_sidebar()
     
-    # Central URL Input Box
-    st.markdown('<h3 class="section-header">🌐 Enter Website URL to Analyze</h3>', unsafe_allow_html=True)
+    # Initialize main config
+    config = {
+        'url': '',
+        'max_articles': 25,
+        'restrict_to_section': False,
+        'preferred_provider': 'auto',
+        'available_providers': ['openai', 'gemini', 'openrouter'],
+        **advanced_config
+    }
     
-    # Create a prominent URL input section
-    url_container = st.container()
-    with url_container:
-        st.markdown("""
-        <div class="feature-box" style="text-align: center; padding: 2rem;">
-            <div class="feature-title" style="margin-bottom: 1rem;">🎯 Target Website</div>
-            <div class="feature-description" style="margin-bottom: 1.5rem;">
-                Enter the URL of the website you want to analyze for theme extraction
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
-        
-        # URL input with better styling
+    # Compact Analysis Configuration Section
+    st.markdown('<h3 class="section-header">🚀 Quick Start Analysis</h3>', unsafe_allow_html=True)
+    
+    # Create a compact configuration section
+    config_container = st.container()
+    with config_container:
+        # URL Input Row
+        st.markdown("**🌐 Website URL:**")
         url_input = st.text_input(
             label="Website URL",
             value=config.get('url', ''),
@@ -713,74 +674,99 @@ def main():
         if url_input:
             config['url'] = url_input
         
+        # Configuration Options in 3 columns
+        col1, col2, col3 = st.columns(3)
+        
+        with col1:
+            st.markdown("**📊 Articles:**")
+            config['max_articles'] = st.selectbox(
+                "Number of articles",
+                options=[10, 25, 50, 100],
+                index=1,
+                label_visibility="collapsed"
+            )
+        
+        with col2:
+            st.markdown("**⚙️ Scope:**")
+            config['restrict_to_section'] = st.checkbox(
+                "Section only",
+                value=config.get('restrict_to_section', False),
+                help="Only analyze articles from the same URL path/section"
+            )
+        
+        with col3:
+            st.markdown("**🤖 Provider:**")
+            provider_options = ["Auto"] + [p.upper() for p in config.get('available_providers', ['openai', 'gemini', 'openrouter'])]
+            config['preferred_provider'] = st.selectbox(
+                "LLM Provider",
+                options=provider_options,
+                index=0,
+                label_visibility="collapsed"
+            ).lower()
+        
         # Analysis button
         if url_input:
-            col1, col2, col3 = st.columns([1, 2, 1])
-            with col2:
-                start_analysis = st.button(
-                    "🚀 Start Theme Analysis",
-                    use_container_width=True,
-                    type="primary"
-                )
-                
-                if start_analysis:
-                    # Store that analysis was started from main button
-                    st.session_state.start_analysis_main = True
-                    st.rerun()
+            st.markdown("---")
+            start_analysis = st.button(
+                "🚀 Start Theme Analysis",
+                use_container_width=True,
+                type="primary"
+            )
+            
+            if start_analysis:
+                # Store that analysis was started from main button
+                st.session_state.start_analysis_main = True
+                st.rerun()
+        else:
+            st.markdown("---")
+            st.info("👆 Enter a website URL above to start analysis")
     
     # Main content area
     if not config['url']:
         st.markdown("""
         <div class="info-card">
-            <h3 style="color: #1f2937; margin-bottom: 1rem;">🚀 Getting Started</h3>
-            <p style="color: #4b5563; font-size: 1.1rem; margin-bottom: 1rem;">Welcome to the Theme Extraction System! This tool analyzes articles from any website and extracts key themes using advanced AI.</p>
-            <p style="color: #1f2937; font-weight: 600; margin-bottom: 0.5rem;">To get started:</p>
-            <ol style="color: #4b5563; margin-left: 1rem;">
-                <li style="margin-bottom: 0.5rem;">Enter at least one API key in the sidebar (optional but recommended)</li>
-                <li style="margin-bottom: 0.5rem;">Enter a website URL to analyze</li>
-                <li style="margin-bottom: 0.5rem;">Configure your analysis settings</li>
-                <li style="margin-bottom: 0.5rem;">Click "Start Analysis" to begin</li>
-            </ol>
+            <h3 style="color: #1f2937; margin-bottom: 0.5rem;">🚀 Getting Started</h3>
+            <p style="color: #4b5563; font-size: 1rem; margin-bottom: 0.5rem;">Analyze articles from any website and extract key themes using AI.</p>
+            <p style="color: #1f2937; font-weight: 600; margin-bottom: 0.5rem;">Quick steps: Add API key → Enter URL → Start Analysis</p>
         </div>
         """, unsafe_allow_html=True)
         
-        # Example websites
-        st.markdown('<h3 class="section-header">🌐 Example Websites to Try</h3>', unsafe_allow_html=True)
-        
-        example_cols = st.columns(3)
-        
-        with example_cols[0]:
-            st.markdown("""
-            <div class="info-card">
-                <h4 style="color: #dc2626; margin-bottom: 1rem;">📰 News & Media</h4>
-                <a href="https://www.bbc.com/news" target="_blank" class="article-link">BBC News</a><br>
-                <a href="https://www.cnn.com" target="_blank" class="article-link">CNN</a><br>
-                <a href="https://www.reuters.com" target="_blank" class="article-link">Reuters</a><br>
-                <a href="https://www.npr.org" target="_blank" class="article-link">NPR</a>
-            </div>
-            """, unsafe_allow_html=True)
-        
-        with example_cols[1]:
-            st.markdown("""
-            <div class="info-card">
-                <h4 style="color: #2563eb; margin-bottom: 1rem;">💻 Technology</h4>
-                <a href="https://techcrunch.com" target="_blank" class="article-link">TechCrunch</a><br>
-                <a href="https://www.wired.com" target="_blank" class="article-link">Wired</a><br>
-                <a href="https://arstechnica.com" target="_blank" class="article-link">Ars Technica</a><br>
-                <a href="https://www.theverge.com" target="_blank" class="article-link">The Verge</a>
-            </div>
-            """, unsafe_allow_html=True)
-        
-        with example_cols[2]:
-            st.markdown("""
-            <div class="info-card">
-                <h4 style="color: #16a34a; margin-bottom: 1rem;">🏥 Health & Wellness</h4>
-                <a href="https://www.healthline.com" target="_blank" class="article-link">Healthline</a><br>
-                <a href="https://www.webmd.com" target="_blank" class="article-link">WebMD</a><br>
-                <a href="https://www.aarp.org/health/" target="_blank" class="article-link">AARP Health</a><br>
-                <a href="https://www.mayoclinic.org" target="_blank" class="article-link">Mayo Clinic</a>
-            </div>
-            """, unsafe_allow_html=True)
+        # Example websites in collapsible section
+        with st.expander("🌐 Example Websites to Try", expanded=False):
+            example_cols = st.columns(3)
+            
+            with example_cols[0]:
+                st.markdown("""
+                <div class="info-card">
+                    <h4 style="color: #dc2626; margin-bottom: 1rem;">📰 News & Media</h4>
+                    <a href="https://www.bbc.com/news" target="_blank" class="article-link">BBC News</a><br>
+                    <a href="https://www.cnn.com" target="_blank" class="article-link">CNN</a><br>
+                    <a href="https://www.reuters.com" target="_blank" class="article-link">Reuters</a><br>
+                    <a href="https://www.npr.org" target="_blank" class="article-link">NPR</a>
+                </div>
+                """, unsafe_allow_html=True)
+            
+            with example_cols[1]:
+                st.markdown("""
+                <div class="info-card">
+                    <h4 style="color: #2563eb; margin-bottom: 1rem;">💻 Technology</h4>
+                    <a href="https://techcrunch.com" target="_blank" class="article-link">TechCrunch</a><br>
+                    <a href="https://www.wired.com" target="_blank" class="article-link">Wired</a><br>
+                    <a href="https://arstechnica.com" target="_blank" class="article-link">Ars Technica</a><br>
+                    <a href="https://www.theverge.com" target="_blank" class="article-link">The Verge</a>
+                </div>
+                """, unsafe_allow_html=True)
+            
+            with example_cols[2]:
+                st.markdown("""
+                <div class="info-card">
+                    <h4 style="color: #16a34a; margin-bottom: 1rem;">🏥 Health & Wellness</h4>
+                    <a href="https://www.healthline.com" target="_blank" class="article-link">Healthline</a><br>
+                    <a href="https://www.webmd.com" target="_blank" class="article-link">WebMD</a><br>
+                    <a href="https://www.aarp.org/health/" target="_blank" class="article-link">AARP Health</a><br>
+                    <a href="https://www.mayoclinic.org" target="_blank" class="article-link">Mayo Clinic</a>
+                </div>
+                """, unsafe_allow_html=True)
         
         return
     
