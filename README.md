@@ -141,24 +141,6 @@ python launch_web_app.py
 - **🎨 User-friendly Interface** - No command-line experience required
 - **⚙️ Advanced Configuration** - All settings accessible via sidebar
 
-### 🖥️ Web Interface Usage
-
-1. **Launch the web app**:
-
-   ```bash
-   python launch_web_app.py
-   ```
-
-2. **Open your browser** to `http://localhost:8501`
-
-3. **Configure API keys** in the sidebar (optional but recommended)
-
-4. **Enter website URL** and adjust settings
-
-5. **Click "Start Analysis"** and watch the progress
-
-6. **View results** with interactive charts and download options
-
 ### 🔧 Web Interface Configuration
 
 The web interface provides:
