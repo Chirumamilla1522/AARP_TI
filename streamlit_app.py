@@ -540,6 +540,247 @@ def create_word_cloud(results):
         st.warning(f"Could not generate word cloud: {e}")
         return None
 
+def generate_cluster_names_with_llm(clusters, api_keys):
+    """Generate meaningful cluster names using LLM"""
+    cluster_names = {}
+    
+    # Try to use available LLM providers
+    for provider, key in api_keys.items():
+        if not key:
+            continue
+            
+        try:
+            if provider == 'openai' and key:
+                import openai
+                client = openai.OpenAI(api_key=key)
+                
+                for cluster_id, themes in clusters.items():
+                    prompt = f"""
+                    Analyze these themes and create a concise, descriptive cluster name (2-4 words max):
+                    Themes: {', '.join(themes[:10])}
+                    
+                    Requirements:
+                    - Name should capture the main topic/concept
+                    - Keep it short and professional
+                    - Return only the cluster name, nothing else
+                    """
+                    
+                    response = client.chat.completions.create(
+                        model="gpt-3.5-turbo",
+                        messages=[{"role": "user", "content": prompt}],
+                        max_tokens=20,
+                        temperature=0.3
+                    )
+                    cluster_names[cluster_id] = response.choices[0].message.content.strip()
+                
+                return cluster_names
+                
+            elif provider == 'gemini' and key:
+                import google.generativeai as genai
+                genai.configure(api_key=key)
+                model = genai.GenerativeModel('gemini-pro')
+                
+                for cluster_id, themes in clusters.items():
+                    prompt = f"""
+                    Create a short cluster name (2-4 words) for these themes:
+                    {', '.join(themes[:10])}
+                    
+                    Return only the cluster name.
+                    """
+                    
+                    response = model.generate_content(prompt)
+                    cluster_names[cluster_id] = response.text.strip()
+                
+                return cluster_names
+                
+        except Exception as e:
+            logger.debug(f"Failed to generate cluster names with {provider}: {e}")
+            continue
+    
+    # Fallback to simple names if LLM fails
+    for cluster_id, themes in clusters.items():
+        # Use the most common theme as cluster name
+        cluster_names[cluster_id] = f"Cluster {cluster_id}: {themes[0] if themes else 'Unknown'}"
+    
+    return cluster_names
+
+def create_theme_clustering_analysis(results, api_keys):
+    """Perform advanced theme clustering analysis"""
+    if not results or not results.articles:
+        return None
+    
+    # Collect all themes
+    all_themes = []
+    theme_articles = {}  # Map themes to articles
+    
+    for article in results.articles:
+        if article.themes:
+            for theme in article.themes:
+                all_themes.append(theme)
+                if theme not in theme_articles:
+                    theme_articles[theme] = []
+                theme_articles[theme].append(article.title)
+    
+    if len(all_themes) < 5:  # Need minimum themes for clustering
+        return None
+    
+    try:
+        # Perform K-means clustering on themes
+        from collections import Counter
+        from sklearn.feature_extraction.text import TfidfVectorizer
+        from sklearn.cluster import KMeans
+        import numpy as np
+        
+        # Get unique themes with their frequencies
+        theme_counts = Counter(all_themes)
+        unique_themes = list(theme_counts.keys())
+        
+        if len(unique_themes) < 3:
+            return None
+        
+        # Create TF-IDF vectors for themes
+        vectorizer = TfidfVectorizer(stop_words='english', max_features=100)
+        theme_vectors = vectorizer.fit_transform(unique_themes)
+        
+        # Perform clustering
+        n_clusters = min(5, len(unique_themes) // 2)  # Dynamic cluster count
+        kmeans = KMeans(n_clusters=n_clusters, random_state=42, n_init=10)
+        cluster_labels = kmeans.fit_predict(theme_vectors)
+        
+        # Group themes by clusters
+        clusters = {}
+        for theme, label in zip(unique_themes, cluster_labels):
+            if label not in clusters:
+                clusters[label] = []
+            clusters[label].append(theme)
+        
+        # Generate cluster names using LLM
+        cluster_names = generate_cluster_names_with_llm(clusters, api_keys)
+        
+        return {
+            'clusters': clusters,
+            'cluster_names': cluster_names,
+            'theme_counts': theme_counts,
+            'n_clusters': n_clusters
+        }
+        
+    except Exception as e:
+        logger.error(f"Theme clustering failed: {e}")
+        return None
+
+def create_theme_network_visualization(results):
+    """Create interactive theme network visualization"""
+    if not results or not results.articles:
+        return None
+    
+    try:
+        import networkx as nx
+        from collections import defaultdict, Counter
+        
+        # Build theme co-occurrence network
+        theme_pairs = defaultdict(int)
+        theme_counts = Counter()
+        
+        for article in results.articles:
+            if article.themes and len(article.themes) > 1:
+                themes = article.themes
+                theme_counts.update(themes)
+                
+                # Create pairs from themes in same article
+                for i, theme1 in enumerate(themes):
+                    for theme2 in themes[i+1:]:
+                        pair = tuple(sorted([theme1, theme2]))
+                        theme_pairs[pair] += 1
+        
+        if not theme_pairs:
+            return None
+        
+        # Create network graph
+        G = nx.Graph()
+        
+        # Add nodes (themes) with sizes based on frequency
+        for theme, count in theme_counts.items():
+            G.add_node(theme, size=count)
+        
+        # Add edges (co-occurrences) with weights
+        for (theme1, theme2), weight in theme_pairs.items():
+            if weight > 1:  # Only show themes that co-occur multiple times
+                G.add_edge(theme1, theme2, weight=weight)
+        
+        if len(G.nodes()) < 3:
+            return None
+        
+        # Create interactive plot using Plotly
+        pos = nx.spring_layout(G, k=1, iterations=50)
+        
+        # Prepare edge traces
+        edge_x = []
+        edge_y = []
+        edge_weights = []
+        
+        for edge in G.edges():
+            x0, y0 = pos[edge[0]]
+            x1, y1 = pos[edge[1]]
+            edge_x.extend([x0, x1, None])
+            edge_y.extend([y0, y1, None])
+            edge_weights.append(G[edge[0]][edge[1]]['weight'])
+        
+        edge_trace = go.Scatter(
+            x=edge_x, y=edge_y,
+            line=dict(width=2, color='lightgray'),
+            hoverinfo='none',
+            mode='lines'
+        )
+        
+        # Prepare node traces
+        node_x = []
+        node_y = []
+        node_text = []
+        node_sizes = []
+        
+        for node in G.nodes():
+            x, y = pos[node]
+            node_x.append(x)
+            node_y.append(y)
+            node_text.append(node)
+            node_sizes.append(G.nodes[node]['size'] * 5)  # Scale size
+        
+        node_trace = go.Scatter(
+            x=node_x, y=node_y,
+            mode='markers+text',
+            hoverinfo='text',
+            text=node_text,
+            textposition="middle center",
+            marker=dict(
+                size=node_sizes,
+                color='lightblue',
+                line=dict(width=2, color='darkblue')
+            )
+        )
+        
+        # Create figure
+        fig = go.Figure(data=[edge_trace, node_trace],
+                       layout=go.Layout(
+                        title='Theme Network Analysis',
+                        titlefont_size=16,
+                        showlegend=False,
+                        hovermode='closest',
+                        margin=dict(b=20,l=5,r=5,t=40),
+                        annotations=[ dict(
+                            text="Node size = theme frequency, Connected themes = co-occur in articles",
+                            showarrow=False,
+                            xref="paper", yref="paper",
+                            x=0.005, y=-0.002 ) ],
+                        xaxis=dict(showgrid=False, zeroline=False, showticklabels=False),
+                        yaxis=dict(showgrid=False, zeroline=False, showticklabels=False))
+                        )
+        
+        return fig
+        
+    except Exception as e:
+        logger.error(f"Theme network creation failed: {e}")
+        return None
+
 def display_analysis_results(results):
     """Display comprehensive analysis results"""
     if not results:
@@ -585,6 +826,51 @@ def display_analysis_results(results):
         st.image(word_cloud_img, use_column_width=True)
     else:
         st.info("No themes available for word cloud generation")
+    
+    # Theme clustering analysis
+    st.markdown("## 🔬 Theme Clustering Analysis")
+    
+    # We need to pass api_keys to the display function, so let's get them from session state
+    api_keys = getattr(st.session_state, 'api_keys', {})
+    clustering_results = create_theme_clustering_analysis(results, api_keys)
+    
+    if clustering_results:
+        st.markdown("**AI-Generated Cluster Names:**")
+        
+        # Display clusters with LLM-generated names
+        for cluster_id, themes in clustering_results['clusters'].items():
+            cluster_name = clustering_results['cluster_names'].get(cluster_id, f"Cluster {cluster_id}")
+            
+            with st.expander(f"🏷️ {cluster_name} ({len(themes)} themes)", expanded=False):
+                st.markdown("**Themes in this cluster:**")
+                for theme in themes:
+                    frequency = clustering_results['theme_counts'][theme]
+                    st.markdown(f"• {theme} (appears {frequency} times)")
+        
+        # Summary metrics
+        col1, col2 = st.columns(2)
+        with col1:
+            st.metric("Number of Clusters", clustering_results['n_clusters'])
+        with col2:
+            st.metric("Total Unique Themes", len(clustering_results['theme_counts']))
+    else:
+        st.info("Not enough themes for clustering analysis (minimum 5 required)")
+    
+    # Theme network visualization
+    st.markdown("## 🕸️ Theme Network Analysis")
+    
+    network_fig = create_theme_network_visualization(results)
+    if network_fig:
+        st.plotly_chart(network_fig, use_container_width=True)
+        st.markdown("""
+        **How to read this network:**
+        - **Nodes (circles)** represent themes
+        - **Node size** indicates how frequently the theme appears
+        - **Connections (lines)** show themes that often appear together in the same articles
+        - **Clusters** of connected themes indicate related topic areas
+        """)
+    else:
+        st.info("Not enough theme co-occurrences for network visualization")
     
     # Detailed results
     st.markdown("## 📋 Detailed Results")
@@ -905,9 +1191,10 @@ def main():
             progress_bar.progress(1.0)
             status_text.text("✅ Analysis complete!")
             
-            # Store results in session state
+            # Store results and API keys in session state
             st.session_state.analysis_results = results
             st.session_state.analysis_complete = True
+            st.session_state.api_keys = api_keys  # Store for clustering analysis
             
             # Success message
             st.success(f"🎉 Successfully analyzed {results.total_articles} articles!")
