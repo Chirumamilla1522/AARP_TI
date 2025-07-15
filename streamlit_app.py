@@ -605,13 +605,129 @@ def generate_cluster_names_with_llm(clusters, api_keys):
     return cluster_names
 
 def create_theme_clustering_analysis(results, api_keys):
-    """Perform advanced theme clustering analysis"""
+    """Perform advanced theme clustering analysis using AdvancedContentClustering"""
     if not results or not results.articles:
         return None
     
-    # Collect all themes
+    # Collect all themes and their associated articles
     all_themes = []
-    theme_articles = {}  # Map themes to articles
+    theme_articles = {}
+    
+    for article in results.articles:
+        if article.themes:
+            for theme in article.themes:
+                all_themes.append(theme)
+                if theme not in theme_articles:
+                    theme_articles[theme] = []
+                theme_articles[theme].append(article.title)
+    
+    if len(all_themes) < 5:  # Need minimum themes for clustering
+        return None
+    
+    try:
+        # Use advanced clustering instead of simple K-means
+        from advanced_clustering import AdvancedContentClustering
+        from collections import Counter
+        import numpy as np
+        
+        # Get unique themes with their frequencies
+        theme_counts = Counter(all_themes)
+        unique_themes = list(theme_counts.keys())
+        
+        if len(unique_themes) < 3:
+            return None
+        
+        # Initialize advanced clustering
+        advanced_clusterer = AdvancedContentClustering()
+        
+        # Convert articles to format expected by advanced clustering
+        articles_data = []
+        for article in results.articles:
+            articles_data.append({
+                'title': article.title,
+                'themes': article.themes or [],
+                'url': article.url,
+                'category': getattr(article, 'category', ''),
+                'word_count': getattr(article, 'word_count', 0),
+                'publish_date': getattr(article, 'publish_date', '')
+            })
+        
+        # Prepare data for clustering
+        df = advanced_clusterer.prepare_data(articles_data)
+        
+        # Generate embeddings from themes text
+        embeddings = advanced_clusterer.generate_embeddings(df['themes'].tolist())
+        
+        # Determine optimal clustering method and parameters
+        n_themes = len(unique_themes)
+        
+        if n_themes < 15:
+            # Use hierarchical clustering for smaller datasets
+            n_clusters = max(3, n_themes // 3)
+            clustering_results = advanced_clusterer.hierarchical_clustering(embeddings, n_clusters)
+            clustering_method = "Hierarchical"
+        elif n_themes < 40:
+            # Use spectral clustering for medium datasets
+            n_clusters = max(5, n_themes // 4)
+            clustering_results = advanced_clusterer.spectral_clustering(embeddings, n_clusters)
+            clustering_method = "Spectral"
+        else:
+            # Use DBSCAN for large datasets (like your 50 themes)
+            clustering_results = advanced_clusterer.dbscan_clustering(embeddings, eps=0.5, min_samples=3)
+            clustering_method = "DBSCAN"
+            n_clusters = len(set(clustering_results['labels'])) - (1 if -1 in clustering_results['labels'] else 0)
+        
+        # Convert clustering results to theme-based clusters
+        labels = clustering_results['labels']
+        clusters = {}
+        
+        for i, theme in enumerate(unique_themes):
+            label = labels[i]
+            if label == -1:  # Noise point in DBSCAN
+                label = f"outlier_{i}"  # Give unique labels to outliers
+            
+            if label not in clusters:
+                clusters[label] = []
+            clusters[label].append(theme)
+        
+        # Generate meaningful cluster names using LLM
+        cluster_names = generate_cluster_names_with_llm(clusters, api_keys)
+        
+        # Add advanced clustering metrics
+        silhouette_avg = clustering_results.get('silhouette_score', 0)
+        
+        return {
+            'clusters': clusters,
+            'cluster_names': cluster_names,
+            'theme_counts': theme_counts,
+            'n_clusters': len(clusters),
+            'clustering_method': clustering_method,
+            'silhouette_score': silhouette_avg,
+            'advanced_metrics': {
+                'total_themes': n_themes,
+                'outliers': sum(1 for label in labels if label == -1) if clustering_method == "DBSCAN" else 0,
+                'largest_cluster': max(len(themes) for themes in clusters.values()) if clusters else 0,
+                'smallest_cluster': min(len(themes) for themes in clusters.values()) if clusters else 0
+            }
+        }
+        
+    except ImportError:
+        logger.warning("Advanced clustering not available, falling back to simple K-means")
+        # Fallback to original simple clustering
+        return create_simple_theme_clustering(results, api_keys)
+    except Exception as e:
+        logger.error(f"Advanced theme clustering failed: {e}")
+        return create_simple_theme_clustering(results, api_keys)
+
+
+def create_simple_theme_clustering(results, api_keys):
+    """Simple K-means clustering fallback"""
+    if not results or not results.articles:
+        return None
+    
+    # Collect all themes and their associated articles
+    all_themes = []
+    theme_articles = {}
     
     for article in results.articles:
         if article.themes:
@@ -642,8 +758,18 @@ def create_theme_clustering_analysis(results, api_keys):
         vectorizer = TfidfVectorizer(stop_words='english', max_features=100)
         theme_vectors = vectorizer.fit_transform(unique_themes)
         
+        # Intelligent dynamic cluster count based on theme count
+        if len(unique_themes) < 6:
+            n_clusters = max(2, len(unique_themes) // 2)
+        elif len(unique_themes) < 15:
+            n_clusters = max(3, len(unique_themes) // 3)
+        elif len(unique_themes) < 30:
+            n_clusters = max(5, len(unique_themes) // 4)
+        else:
+            # For large theme sets (like your 50 themes), use more clusters
+            n_clusters = max(8, min(15, len(unique_themes) // 4))
+        
         # Perform clustering
-        n_clusters = min(5, len(unique_themes) // 2)  # Dynamic cluster count
         kmeans = KMeans(n_clusters=n_clusters, random_state=42, n_init=10)
         cluster_labels = kmeans.fit_predict(theme_vectors)
         
@@ -661,7 +787,10 @@ def create_theme_clustering_analysis(results, api_keys):
             'clusters': clusters,
             'cluster_names': cluster_names,
             'theme_counts': theme_counts,
-            'n_clusters': n_clusters
+            'n_clusters': n_clusters,
+            'clustering_method': 'K-means (Simple)',
+            'silhouette_score': 0,
+            'advanced_metrics': None
         }
         
     except Exception as e:
@@ -974,12 +1103,69 @@ def display_analysis_results(results):
                     frequency = clustering_results['theme_counts'][theme]
                     st.markdown(f"• {theme} (appears {frequency} times)")
         
-        # Summary metrics
-        col1, col2 = st.columns(2)
+        # Summary metrics with advanced clustering info
+        col1, col2, col3, col4 = st.columns(4)
         with col1:
             st.metric("Number of Clusters", clustering_results['n_clusters'])
         with col2:
             st.metric("Total Unique Themes", len(clustering_results['theme_counts']))
+        with col3:
+            avg_themes_per_cluster = len(clustering_results['theme_counts']) / clustering_results['n_clusters']
+            st.metric("Avg Themes/Cluster", f"{avg_themes_per_cluster:.1f}")
+        with col4:
+            clustering_method = clustering_results.get('clustering_method', 'K-means')
+            st.metric("Clustering Method", clustering_method)
+        
+        # Advanced clustering metrics
+        if clustering_results.get('advanced_metrics'):
+            metrics = clustering_results['advanced_metrics']
+            if metrics.get('outliers', 0) > 0:
+                st.warning(f"🔍 **Outlier Detection**: {metrics['outliers']} themes identified as outliers (unique/noise)")
+            
+            col1, col2 = st.columns(2)
+            with col1:
+                st.metric("Largest Cluster", f"{metrics.get('largest_cluster', 0)} themes")
+            with col2:
+                st.metric("Smallest Cluster", f"{metrics.get('smallest_cluster', 0)} themes")
+        
+        # Quality metrics
+        if clustering_results.get('silhouette_score', 0) > 0:
+            score = clustering_results['silhouette_score']
+            quality = "Excellent" if score > 0.7 else "Good" if score > 0.5 else "Fair"
+            st.metric("Clustering Quality", f"{score:.3f} ({quality})")
+        
+        # Explain clustering strategy
+        total_themes = len(clustering_results['theme_counts'])
+        clustering_method = clustering_results.get('clustering_method', 'K-means')
+        
+        if clustering_method == "DBSCAN":
+            st.success(f"""
+            🤖 **DBSCAN Advanced Clustering** 
+            
+            With {total_themes} unique themes, the system used density-based clustering to automatically 
+            discover {clustering_results['n_clusters']} natural theme clusters. DBSCAN excels at finding 
+            clusters of varying shapes and identifying outliers.
+            """)
+        elif clustering_method == "Spectral":
+            st.info(f"""
+            🌐 **Spectral Clustering Applied** 
+            
+            Used spectral clustering to find {clustering_results['n_clusters']} clusters by analyzing 
+            the relationships between {total_themes} themes. This method excels at complex, non-linear patterns.
+            """)
+        elif clustering_method == "Hierarchical":
+            st.info(f"""
+            🌳 **Hierarchical Clustering Applied** 
+            
+            Built a hierarchy of {clustering_results['n_clusters']} clusters from {total_themes} themes, 
+            showing natural groupings at different levels of granularity.
+            """)
+        else:
+            st.info(f"""
+            📊 **Simple K-means Clustering** 
+            
+            Using {clustering_results['n_clusters']} clusters for {total_themes} themes as a reliable fallback method.
+            """)
     else:
         st.info("Not enough themes for clustering analysis (minimum 5 required)")
     
