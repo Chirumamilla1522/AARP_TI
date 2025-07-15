@@ -54,539 +54,209 @@ st.set_page_config(
 st.markdown("""
 <style>
     /* Import Google Fonts */
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap');
-    
-    /* Root Variables for Consistent Design */
-    :root {
-        --primary-blue: #2563eb;
-        --primary-blue-dark: #1d4ed8;
-        --secondary-blue: #3b82f6;
-        --accent-green: #10b981;
-        --accent-orange: #f59e0b;
-        --accent-red: #ef4444;
-        --gray-50: #f9fafb;
-        --gray-100: #f3f4f6;
-        --gray-200: #e5e7eb;
-        --gray-300: #d1d5db;
-        --gray-600: #4b5563;
-        --gray-700: #374151;
-        --gray-800: #1f2937;
-        --gray-900: #111827;
-        --success-green: #059669;
-        --warning-yellow: #d97706;
-        --error-red: #dc2626;
-        --border-radius: 12px;
-        --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-        --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-        --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-        --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    }
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
     
     /* Global Styles */
     .main .block-container {
-        padding-top: 1.5rem;
+        padding-top: 2rem;
         padding-bottom: 2rem;
-        max-width: 1400px;
+        max-width: 1200px;
     }
     
-    /* Modern Header Design */
-    .platform-header {
-        background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 50%, var(--accent-green) 100%);
-        border-radius: var(--border-radius);
-        padding: 2.5rem 2rem;
-        margin-bottom: 2rem;
-        position: relative;
-        overflow: hidden;
-        box-shadow: var(--shadow-lg);
-    }
-    
-    .platform-header::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>') repeat;
-        opacity: 0.3;
-    }
-    
+    /* Headers */
     .main-header {
         font-family: 'Inter', sans-serif;
-        font-size: 3rem;
-        font-weight: 800;
-        color: white;
+        font-size: 3.5rem;
+        font-weight: 700;
+        color: #1e3a8a;
         text-align: center;
         margin-bottom: 1rem;
-        position: relative;
-        z-index: 2;
-        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        letter-spacing: -0.025em;
+        background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
     }
     
-    .header-subtitle {
+    .sub-header {
         font-family: 'Inter', sans-serif;
-        font-size: 1.25rem;
-        font-weight: 400;
-        color: rgba(255, 255, 255, 0.9);
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 1.5rem;
         text-align: center;
-        position: relative;
-        z-index: 2;
-        margin-bottom: 0;
-    }
-    
-    .header-badges {
-        display: flex;
-        justify-content: center;
-        gap: 1rem;
-        margin-top: 1.5rem;
-        position: relative;
-        z-index: 2;
-    }
-    
-    .feature-badge {
-        background: rgba(255, 255, 255, 0.15);
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        color: white;
-        padding: 0.5rem 1rem;
-        border-radius: 50px;
-        font-size: 0.875rem;
-        font-weight: 500;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        transition: var(--transition);
-    }
-    
-    .feature-badge:hover {
-        background: rgba(255, 255, 255, 0.25);
-        transform: translateY(-1px);
-    }
-    
-    /* Section Headers with Modern Design */
-    .section-container {
-        background: white;
-        border-radius: var(--border-radius);
-        border: 1px solid var(--gray-200);
-        padding: 2rem;
-        margin: 1.5rem 0;
-        box-shadow: var(--shadow-sm);
-        transition: var(--transition);
-    }
-    
-    .section-container:hover {
-        box-shadow: var(--shadow-md);
     }
     
     .section-header {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        margin-bottom: 1.5rem;
-        padding-bottom: 1rem;
-        border-bottom: 2px solid var(--gray-100);
-    }
-    
-    .section-icon {
-        width: 2.5rem;
-        height: 2.5rem;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.25rem;
-        font-weight: 600;
-        color: white;
-        flex-shrink: 0;
-    }
-    
-    .section-title {
         font-family: 'Inter', sans-serif;
-        font-size: 1.5rem;
-        font-weight: 700;
-        color: var(--gray-800);
-        margin: 0;
-        flex-grow: 1;
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #e5e7eb;
     }
     
-    .section-description {
-        font-size: 0.95rem;
-        color: var(--gray-600);
-        margin: 0;
-    }
-    
-    /* Status Cards */
-    .status-card {
-        border-radius: var(--border-radius);
+    /* Cards and Boxes */
+    .info-card {
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
         padding: 1.5rem;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
         margin: 1rem 0;
-        border-left: 4px solid;
-        position: relative;
-        backdrop-filter: blur(10px);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     }
     
-    .status-card.success {
+    .success-card {
         background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
-        border-color: var(--success-green);
         color: #065f46;
+        padding: 1.5rem;
+        border-radius: 12px;
+        border: 1px solid #a7f3d0;
+        margin: 1rem 0;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     }
     
-    .status-card.warning {
+    .warning-card {
         background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-        border-color: var(--warning-yellow);
         color: #92400e;
+        padding: 1.5rem;
+        border-radius: 12px;
+        border: 1px solid #fde68a;
+        margin: 1rem 0;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     }
     
-    .status-card.error {
+    .error-card {
         background: linear-gradient(135deg, #fef2f2 0%, #fecaca 100%);
-        border-color: var(--error-red);
         color: #991b1b;
+        padding: 1.5rem;
+        border-radius: 12px;
+        border: 1px solid #fca5a5;
+        margin: 1rem 0;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     }
     
-    .status-card.info {
-        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
-        border-color: var(--primary-blue);
-        color: #1e40af;
-    }
-    
-    /* Modern Button Styles */
-    .action-button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
-        background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-dark) 100%);
-        color: white;
-        border: none;
-        border-radius: var(--border-radius);
-        padding: 0.875rem 1.75rem;
-        font-family: 'Inter', sans-serif;
-        font-size: 0.95rem;
+    /* Links and Buttons */
+    .api-link {
+        display: inline-block;
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        color: white !important;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        text-decoration: none;
         font-weight: 600;
-        text-decoration: none;
-        cursor: pointer;
-        transition: var(--transition);
-        box-shadow: var(--shadow-sm);
-        position: relative;
-        overflow: hidden;
+        margin: 0.5rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     }
     
-    .action-button:hover {
+    .api-link:hover {
         transform: translateY(-2px);
-        box-shadow: var(--shadow-lg);
+        box-shadow: 0 8px 15px -3px rgba(0, 0, 0, 0.1);
         text-decoration: none;
-        color: white;
+        color: white !important;
     }
     
-    .action-button:active {
-        transform: translateY(0);
+    .article-link {
+        display: inline-block;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white !important;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 500;
+        margin: 0.25rem;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
     }
     
-    .action-button.secondary {
-        background: linear-gradient(135deg, var(--accent-green) 0%, var(--success-green) 100%);
+    .article-link:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px -2px rgba(0, 0, 0, 0.1);
+        text-decoration: none;
+        color: white !important;
     }
     
-    .action-button.outline {
-        background: transparent;
-        border: 2px solid var(--primary-blue);
-        color: var(--primary-blue);
-    }
-    
-    .action-button.outline:hover {
-        background: var(--primary-blue);
-        color: white;
-    }
-    
-    /* Metric Cards */
-    .metrics-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 1.5rem;
-        margin: 1.5rem 0;
-    }
-    
+    /* Metrics */
     .metric-card {
         background: white;
-        border-radius: var(--border-radius);
-        border: 1px solid var(--gray-200);
         padding: 1.5rem;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
         text-align: center;
-        transition: var(--transition);
-        position: relative;
-        overflow: hidden;
-    }
-    
-    .metric-card:hover {
-        transform: translateY(-2px);
-        box-shadow: var(--shadow-md);
-        border-color: var(--primary-blue);
+        box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        margin: 0.5rem;
     }
     
     .metric-value {
-        font-family: 'Inter', sans-serif;
         font-size: 2.5rem;
-        font-weight: 800;
-        color: var(--primary-blue);
+        font-weight: 700;
+        color: #1e3a8a;
         margin-bottom: 0.5rem;
-        line-height: 1;
     }
     
     .metric-label {
-        font-family: 'Inter', sans-serif;
-        font-size: 0.875rem;
-        color: var(--gray-600);
+        font-size: 0.9rem;
+        color: #6b7280;
         font-weight: 500;
         text-transform: uppercase;
         letter-spacing: 0.05em;
     }
     
-    .metric-change {
-        font-size: 0.75rem;
-        margin-top: 0.5rem;
-        padding: 0.25rem 0.5rem;
-        border-radius: 20px;
-        display: inline-block;
-    }
-    
-    .metric-change.positive {
-        background: #dcfce7;
-        color: #15803d;
-    }
-    
-    /* Configuration Panel */
-    .config-panel {
-        background: var(--gray-50);
-        border-radius: var(--border-radius);
-        border: 1px solid var(--gray-200);
-        padding: 1.5rem;
-        margin: 1rem 0;
-    }
-    
-    .config-row {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-        gap: 1.5rem;
-        align-items: end;
-    }
-    
-    .config-item {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-    }
-    
-    .config-label {
-        font-family: 'Inter', sans-serif;
-        font-size: 0.875rem;
-        font-weight: 600;
-        color: var(--gray-700);
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-    
-    /* Input Styling */
-    .stTextInput > div > div > input {
-        font-family: 'Inter', sans-serif;
-        font-size: 1rem !important;
-        padding: 0.875rem 1rem !important;
-        border-radius: var(--border-radius) !important;
-        border: 2px solid var(--gray-200) !important;
-        background: white !important;
-        transition: var(--transition) !important;
-    }
-    
-    .stTextInput > div > div > input:focus {
-        border-color: var(--primary-blue) !important;
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1) !important;
-        outline: none !important;
-    }
-    
-    .stSelectbox > div > div > div {
-        border-radius: var(--border-radius) !important;
-        border: 2px solid var(--gray-200) !important;
-    }
-    
-    /* Provider Status */
-    .provider-status {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        margin: 1rem 0;
-    }
-    
-    .provider-chip {
-        padding: 0.375rem 0.75rem;
-        border-radius: 20px;
-        font-size: 0.75rem;
-        font-weight: 500;
-        display: flex;
-        align-items: center;
-        gap: 0.375rem;
-    }
-    
-    .provider-chip.active {
-        background: #dcfce7;
-        color: #15803d;
-    }
-    
-    .provider-chip.inactive {
-        background: #fef2f2;
-        color: #dc2626;
-    }
-    
-    /* Analysis Results */
-    .result-container {
-        background: white;
-        border-radius: var(--border-radius);
-        border: 1px solid var(--gray-200);
-        overflow: hidden;
-        margin: 1rem 0;
-        box-shadow: var(--shadow-sm);
-    }
-    
-    .result-header {
-        background: var(--gray-50);
-        padding: 1rem 1.5rem;
-        border-bottom: 1px solid var(--gray-200);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-    
-    .result-content {
-        padding: 1.5rem;
-    }
-    
-    /* Article Cards */
-    .article-card {
-        background: white;
-        border: 1px solid var(--gray-200);
-        border-radius: var(--border-radius);
-        padding: 1.5rem;
-        margin-bottom: 1rem;
-        transition: var(--transition);
-        position: relative;
-        overflow: hidden;
-    }
-    
-    .article-card:hover {
-        border-color: var(--primary-blue);
-        box-shadow: var(--shadow-md);
-    }
-    
-    .article-title {
-        font-family: 'Inter', sans-serif;
-        font-size: 1.125rem;
-        font-weight: 600;
-        color: var(--gray-800);
-        margin-bottom: 0.75rem;
-        line-height: 1.4;
-    }
-    
-    .article-meta {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 1rem;
-        margin-bottom: 1rem;
-        font-size: 0.875rem;
-        color: var(--gray-600);
-    }
-    
-    .theme-tags {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        margin: 1rem 0;
-    }
-    
-    .theme-tag {
-        background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
-        color: white;
-        padding: 0.25rem 0.75rem;
-        border-radius: 20px;
-        font-size: 0.75rem;
-        font-weight: 500;
-        transition: var(--transition);
-    }
-    
-    .theme-tag:hover {
-        transform: scale(1.05);
-    }
-    
-    /* Progress Enhancement */
+    /* Progress bars */
     .stProgress > div > div > div > div {
-        background: linear-gradient(90deg, var(--primary-blue) 0%, var(--accent-green) 100%);
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
         border-radius: 4px;
-        transition: var(--transition);
     }
     
-    /* Sidebar Improvements */
+    /* Sidebar improvements */
     .css-1d391kg {
-        background: var(--gray-50);
-        border-right: 1px solid var(--gray-200);
+        background-color: #f8fafc;
     }
     
-    /* Footer */
-    .platform-footer {
-        background: var(--gray-800);
-        color: white;
-        padding: 2rem;
-        border-radius: var(--border-radius);
-        margin-top: 3rem;
+    /* Tables */
+    .dataframe {
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+    
+    /* Feature highlight box */
+    .feature-box {
+        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        border: 2px solid #0ea5e9;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin: 1rem 0;
         text-align: center;
     }
     
-    .platform-footer a {
-        color: var(--accent-green);
-        text-decoration: none;
-        transition: var(--transition);
+    .feature-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #0c4a6e;
+        margin-bottom: 0.5rem;
     }
     
-    .platform-footer a:hover {
-        color: white;
-        text-decoration: underline;
+    .feature-description {
+        color: #0369a1;
+        font-size: 0.95rem;
+        line-height: 1.5;
     }
     
-    /* Responsive Design */
-    @media (max-width: 768px) {
-        .main-header {
-            font-size: 2rem;
-        }
-        
-        .header-badges {
-            flex-direction: column;
-            align-items: center;
-        }
-        
-        .config-row {
-            grid-template-columns: 1fr;
-        }
-        
-        .metrics-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
+    /* URL Input Styling */
+    .stTextInput > div > div > input {
+        font-size: 1.2rem !important;
+        padding: 1rem !important;
+        border-radius: 12px !important;
+        border: 2px solid #e5e7eb !important;
+        text-align: center !important;
     }
     
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar {
-        width: 8px;
-    }
-    
-    ::-webkit-scrollbar-track {
-        background: var(--gray-100);
-        border-radius: 4px;
-    }
-    
-    ::-webkit-scrollbar-thumb {
-        background: var(--gray-300);
-        border-radius: 4px;
-        transition: var(--transition);
-    }
-    
-    ::-webkit-scrollbar-thumb:hover {
-        background: var(--gray-400);
+    .stTextInput > div > div > input:focus {
+        border-color: #3b82f6 !important;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -1729,7 +1399,19 @@ def display_analysis_results(results):
         return
     
     # Summary statistics
-    st.markdown("## 📊 Analysis Summary")
+    st.markdown("""
+    <div class="section-container">
+        <div class="section-header">
+            <div class="section-icon" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">
+                STATS
+            </div>
+            <div>
+                <div class="section-title">Analysis Summary</div>
+                <div class="section-description">Overview of extraction results and key metrics</div>
+            </div>
+        </div>
+        <div class="metrics-grid">
+    """, unsafe_allow_html=True)
     
     col1, col2, col3, col4 = st.columns(4)
     
@@ -1750,8 +1432,21 @@ def display_analysis_results(results):
             avg_word_count = sum(a.word_count or 0 for a in results.articles) / len(results.articles)
             st.metric("Avg Word Count", f"{avg_word_count:.0f}")
     
+    st.markdown("</div></div>", unsafe_allow_html=True)
+    
     # Theme analysis chart
-    st.markdown("## 📈 Theme Analysis")
+    st.markdown("""
+    <div class="section-container">
+        <div class="section-header">
+            <div class="section-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                CHART
+            </div>
+            <div>
+                <div class="section-title">Theme Analysis</div>
+                <div class="section-description">Visual representation of theme frequency and distribution</div>
+            </div>
+        </div>
+    """, unsafe_allow_html=True)
     
     chart = create_theme_analysis_charts(results)
     if chart:
@@ -1759,8 +1454,21 @@ def display_analysis_results(results):
     else:
         st.info("No theme data available for visualization")
     
+    st.markdown("</div>", unsafe_allow_html=True)
+    
     # Word cloud
-    st.markdown("## ☁️ Theme Word Cloud")
+    st.markdown("""
+    <div class="section-container">
+        <div class="section-header">
+            <div class="section-icon" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+                CLOUD
+            </div>
+            <div>
+                <div class="section-title">Theme Word Cloud</div>
+                <div class="section-description">Visual word cloud of extracted themes</div>
+            </div>
+        </div>
+    """, unsafe_allow_html=True)
     
     word_cloud_img = create_word_cloud(results)
     if word_cloud_img:
@@ -1768,8 +1476,21 @@ def display_analysis_results(results):
     else:
         st.info("No themes available for word cloud generation")
     
+    st.markdown("</div>", unsafe_allow_html=True)
+    
     # Theme clustering analysis
-    st.markdown("## 🔬 Theme Clustering Analysis")
+    st.markdown("""
+    <div class="section-container">
+        <div class="section-header">
+            <div class="section-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                CLUSTER
+            </div>
+            <div>
+                <div class="section-title">Theme Clustering Analysis</div>
+                <div class="section-description">AI-powered grouping and categorization of themes</div>
+            </div>
+        </div>
+    """, unsafe_allow_html=True)
     
     # We need to pass api_keys to the display function, so let's get them from session state
     api_keys = getattr(st.session_state, 'api_keys', {})
@@ -1780,19 +1501,19 @@ def display_analysis_results(results):
         total_clustered_themes = sum(len(themes) for themes in clustering_results['clusters'].values())
         
         if total_clustered_themes == 0:
-            st.warning("⚠️ Clusters were created but contain no themes. This might be a data processing issue.")
+            st.warning("Clusters were created but contain no themes. This might be a data processing issue.")
             st.markdown("**Debug Info:**")
             st.write(f"- Number of clusters: {len(clustering_results['clusters'])}")
             st.write(f"- Total unique themes available: {len(clustering_results['theme_counts'])}")
             st.write(f"- Cluster IDs: {list(clustering_results['clusters'].keys())}")
         else:
-            st.markdown("**🤖 AI-Generated Cluster Names:**")
+            st.markdown("**AI-Generated Cluster Names:**")
             
             # Display clusters with LLM-generated names
             for cluster_id, themes in clustering_results['clusters'].items():
                 cluster_name = clustering_results['cluster_names'].get(cluster_id, f"Cluster {cluster_id}")
                 
-                with st.expander(f"🏷️ {cluster_name} ({len(themes)} themes)", expanded=False):
+                with st.expander(f"{cluster_name} ({len(themes)} themes)", expanded=False):
                     st.markdown("**Themes in this cluster:**")
                     for theme in themes:
                         frequency = clustering_results['theme_counts'][theme]
@@ -1815,7 +1536,7 @@ def display_analysis_results(results):
         if clustering_results.get('advanced_metrics'):
             metrics = clustering_results['advanced_metrics']
             if metrics.get('outliers', 0) > 0:
-                st.warning(f"🔍 **Outlier Detection**: {metrics['outliers']} themes identified as outliers (unique/noise)")
+                st.warning(f"**Outlier Detection**: {metrics['outliers']} themes identified as outliers (unique/noise)")
             
             col1, col2 = st.columns(2)
             with col1:
@@ -1823,15 +1544,13 @@ def display_analysis_results(results):
             with col2:
                 st.metric("Smallest Cluster", f"{metrics.get('smallest_cluster', 0)} themes")
         
-        # Remove clustering quality metric as requested
-        
         # Explain clustering strategy
         total_themes = len(clustering_results['theme_counts'])
         clustering_method = clustering_results.get('clustering_method', 'K-means')
         
         if clustering_method == "DBSCAN":
             st.success(f"""
-            🤖 **DBSCAN Advanced Clustering** 
+            **DBSCAN Advanced Clustering** 
             
             With {total_themes} unique themes, the system used density-based clustering to automatically 
             discover {clustering_results['n_clusters']} natural theme clusters. DBSCAN excels at finding 
@@ -1839,14 +1558,14 @@ def display_analysis_results(results):
             """)
         elif clustering_method == "Spectral":
             st.info(f"""
-            🌐 **Spectral Clustering Applied** 
+            **Spectral Clustering Applied** 
             
             Used spectral clustering to find {clustering_results['n_clusters']} clusters by analyzing 
             the relationships between {total_themes} themes. This method excels at complex, non-linear patterns.
             """)
         elif clustering_method == "Hierarchical":
             st.info(f"""
-            🌳 **Hierarchical Clustering Applied** 
+            **Hierarchical Clustering Applied** 
             
             Built a hierarchy of {clustering_results['n_clusters']} clusters from {total_themes} themes, 
             showing natural groupings at different levels of granularity.
@@ -1854,14 +1573,27 @@ def display_analysis_results(results):
     else:
         st.info("Not enough themes for clustering analysis (minimum 5 required)")
     
+    st.markdown("</div>", unsafe_allow_html=True)
+    
     # Detailed results
-    st.markdown("## 📋 Detailed Results")
+    st.markdown("""
+    <div class="section-container">
+        <div class="section-header">
+            <div class="section-icon" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                DATA
+            </div>
+            <div>
+                <div class="section-title">Detailed Results</div>
+                <div class="section-description">Complete breakdown of analyzed articles and extracted themes</div>
+            </div>
+        </div>
+    """, unsafe_allow_html=True)
     
     # Articles with themes
     articles_with_themes = [a for a in results.articles if a.themes]
     
     if articles_with_themes:
-        st.markdown('<h3 class="section-header">📄 Analyzed Articles</h3>', unsafe_allow_html=True)
+        st.markdown('<h4 style="color: var(--gray-800); margin-bottom: 1rem;">Analyzed Articles</h4>', unsafe_allow_html=True)
         
         # Display articles in a more visually appealing way
         for i, article in enumerate(articles_with_themes, 1):
@@ -1872,16 +1604,18 @@ def display_analysis_results(results):
             
             # Create article card
             st.markdown(f"""
-            <div class="info-card" style="margin-bottom: 1rem;">
-                <h4 style="color: #1f2937; margin-bottom: 0.5rem;">📖 {i}. {title}</h4>
-                <p style="color: #4b5563; margin-bottom: 0.5rem;"><strong>Themes:</strong> {', '.join(themes) if themes else 'No themes extracted'}</p>
-                <p style="color: #6b7280; margin-bottom: 0.5rem;"><strong>Word Count:</strong> {word_count:,}</p>
-                <a href="{url}" target="_blank" class="article-link">🔗 View Original Article</a>
+            <div class="article-card">
+                <h4 class="article-title">{i}. {title}</h4>
+                <div class="article-meta">
+                    <span><strong>Themes:</strong> {', '.join(themes) if themes else 'No themes extracted'}</span>
+                    <span><strong>Word Count:</strong> {word_count:,}</span>
+                </div>
+                <a href="{url}" target="_blank" class="action-button outline" style="padding: 0.5rem 1rem; font-size: 0.9rem;">View Original Article</a>
             </div>
             """, unsafe_allow_html=True)
         
         # Also show as table for those who prefer it
-        with st.expander("📊 View as Table", expanded=False):
+        with st.expander("View as Table", expanded=False):
             df_data = []
             for article in articles_with_themes:
                 title = article.title or 'N/A'
@@ -1897,11 +1631,11 @@ def display_analysis_results(results):
             st.dataframe(df, use_container_width=True)
         
         # Download options
-        st.markdown('<h3 class="section-header">💾 Download Results</h3>', unsafe_allow_html=True)
+        st.markdown('<h4 style="color: var(--gray-800); margin-top: 2rem; margin-bottom: 1rem;">Download Results</h4>', unsafe_allow_html=True)
         
         st.markdown("""
-        <div class="info-card">
-            <p style="color: #4b5563; margin-bottom: 1rem;">Save your analysis results in your preferred format:</p>
+        <div style="background: var(--gray-50); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+            <p style="color: var(--gray-600); margin-bottom: 0;">Save your analysis results in your preferred format:</p>
         </div>
         """, unsafe_allow_html=True)
         
@@ -1955,7 +1689,7 @@ def display_analysis_results(results):
                 }
                 json_data = json.dumps(results_dict, indent=2, ensure_ascii=False)
             st.download_button(
-                label="📄 Download JSON",
+                label="Download JSON",
                 data=json_data,
                 file_name=f"theme_analysis_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
                 mime="application/json",
@@ -1966,7 +1700,7 @@ def display_analysis_results(results):
             # CSV download
             csv_data = df.to_csv(index=False)
             st.download_button(
-                label="📊 Download CSV",
+                label="Download CSV",
                 data=csv_data,
                 file_name=f"theme_analysis_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
                 mime="text/csv",
@@ -1974,6 +1708,8 @@ def display_analysis_results(results):
             )
     else:
         st.warning("No articles with extracted themes found")
+    
+    st.markdown("</div>", unsafe_allow_html=True)
 
 def main():
     """Main Streamlit application"""
@@ -2110,54 +1846,108 @@ def main():
     # Main content area
     if not config['url']:
         st.markdown("""
-        <div class="info-card">
-            <h3 style="color: #1f2937; margin-bottom: 0.5rem;">🚀 Getting Started</h3>
-            <p style="color: #4b5563; font-size: 1rem; margin-bottom: 0.5rem;">Analyze articles from any website and extract key themes using AI.</p>
-            <p style="color: #1f2937; font-weight: 600; margin-bottom: 0.5rem;">Quick steps: Add API key → Enter URL → Start Analysis</p>
+        <div class="section-container">
+            <div class="section-header">
+                <div class="section-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                    INFO
+                </div>
+                <div>
+                    <div class="section-title">Getting Started</div>
+                    <div class="section-description">Analyze articles from any website and extract key themes using AI</div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin: 2rem 0;">
+                <div style="font-size: 1.1rem; color: var(--gray-700); margin-bottom: 1rem;">
+                    <strong>Quick Steps:</strong> Add API key → Enter URL → Start Analysis
+                </div>
+                <div class="provider-status" style="justify-content: center;">
+                    <div class="provider-chip active">AI Powered Analysis</div>
+                    <div class="provider-chip active">Multi-Provider Support</div>
+                    <div class="provider-chip active">Real-time Processing</div>
+                </div>
+            </div>
         </div>
         """, unsafe_allow_html=True)
         
         # Example websites in collapsible section
-        with st.expander("🌐 Example Websites to Try", expanded=False):
+        with st.expander("Example Websites to Try", expanded=False):
+            st.markdown("""
+            <div class="section-header" style="border: none; padding: 0; margin-bottom: 1.5rem;">
+                <div class="section-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                    WEB
+                </div>
+                <div>
+                    <div class="section-title" style="font-size: 1rem;">Popular Websites for Testing</div>
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+            
             example_cols = st.columns(3)
             
             with example_cols[0]:
                 st.markdown("""
-                <div class="info-card">
-                    <h4 style="color: #dc2626; margin-bottom: 1rem;">📰 News & Media</h4>
-                    <a href="https://www.bbc.com/news" target="_blank" class="article-link">BBC News</a><br>
-                    <a href="https://www.cnn.com" target="_blank" class="article-link">CNN</a><br>
-                    <a href="https://www.reuters.com" target="_blank" class="article-link">Reuters</a><br>
-                    <a href="https://www.npr.org" target="_blank" class="article-link">NPR</a>
+                <div class="section-container" style="margin: 0.5rem 0;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                        <div class="section-icon" style="background: #dc2626; width: 2rem; height: 2rem;">NEWS</div>
+                        <h4 style="color: #dc2626; margin: 0;">News & Media</h4>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <a href="https://www.bbc.com/news" target="_blank" class="action-button outline" style="padding: 0.5rem; font-size: 0.8rem;">BBC News</a>
+                        <a href="https://www.cnn.com" target="_blank" class="action-button outline" style="padding: 0.5rem; font-size: 0.8rem;">CNN</a>
+                        <a href="https://www.reuters.com" target="_blank" class="action-button outline" style="padding: 0.5rem; font-size: 0.8rem;">Reuters</a>
+                        <a href="https://www.npr.org" target="_blank" class="action-button outline" style="padding: 0.5rem; font-size: 0.8rem;">NPR</a>
+                    </div>
                 </div>
                 """, unsafe_allow_html=True)
             
             with example_cols[1]:
                 st.markdown("""
-                <div class="info-card">
-                    <h4 style="color: #2563eb; margin-bottom: 1rem;">💻 Technology</h4>
-                    <a href="https://techcrunch.com" target="_blank" class="article-link">TechCrunch</a><br>
-                    <a href="https://www.wired.com" target="_blank" class="article-link">Wired</a><br>
-                    <a href="https://arstechnica.com" target="_blank" class="article-link">Ars Technica</a><br>
-                    <a href="https://www.theverge.com" target="_blank" class="article-link">The Verge</a>
+                <div class="section-container" style="margin: 0.5rem 0;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                        <div class="section-icon" style="background: #2563eb; width: 2rem; height: 2rem;">TECH</div>
+                        <h4 style="color: #2563eb; margin: 0;">Technology</h4>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <a href="https://techcrunch.com" target="_blank" class="action-button outline" style="padding: 0.5rem; font-size: 0.8rem;">TechCrunch</a>
+                        <a href="https://www.wired.com" target="_blank" class="action-button outline" style="padding: 0.5rem; font-size: 0.8rem;">Wired</a>
+                        <a href="https://arstechnica.com" target="_blank" class="action-button outline" style="padding: 0.5rem; font-size: 0.8rem;">Ars Technica</a>
+                        <a href="https://www.theverge.com" target="_blank" class="action-button outline" style="padding: 0.5rem; font-size: 0.8rem;">The Verge</a>
+                    </div>
                 </div>
                 """, unsafe_allow_html=True)
             
             with example_cols[2]:
                 st.markdown("""
-                <div class="info-card">
-                    <h4 style="color: #16a34a; margin-bottom: 1rem;">🏥 Health & Wellness</h4>
-                    <a href="https://www.healthline.com" target="_blank" class="article-link">Healthline</a><br>
-                    <a href="https://www.webmd.com" target="_blank" class="article-link">WebMD</a><br>
-                    <a href="https://www.aarp.org/health/" target="_blank" class="article-link">AARP Health</a><br>
-                    <a href="https://www.mayoclinic.org" target="_blank" class="article-link">Mayo Clinic</a>
+                <div class="section-container" style="margin: 0.5rem 0;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                        <div class="section-icon" style="background: #16a34a; width: 2rem; height: 2rem;">MED</div>
+                        <h4 style="color: #16a34a; margin: 0;">Health & Wellness</h4>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <a href="https://www.healthline.com" target="_blank" class="action-button outline" style="padding: 0.5rem; font-size: 0.8rem;">Healthline</a>
+                        <a href="https://www.webmd.com" target="_blank" class="action-button outline" style="padding: 0.5rem; font-size: 0.8rem;">WebMD</a>
+                        <a href="https://www.aarp.org/health/" target="_blank" class="action-button outline" style="padding: 0.5rem; font-size: 0.8rem;">AARP Health</a>
+                        <a href="https://www.mayoclinic.org" target="_blank" class="action-button outline" style="padding: 0.5rem; font-size: 0.8rem;">Mayo Clinic</a>
+                    </div>
                 </div>
                 """, unsafe_allow_html=True)
         
         return
     
     # Analysis section
-    st.markdown("## 🔍 Analysis Configuration")
+    st.markdown("""
+    <div class="section-container">
+        <div class="section-header">
+            <div class="section-icon" style="background: linear-gradient(135deg, #6366f1, #8b5cf6);">
+                CFG
+            </div>
+            <div>
+                <div class="section-title">Analysis Configuration</div>
+                <div class="section-description">Review your settings before starting the analysis</div>
+            </div>
+        </div>
+    """, unsafe_allow_html=True)
     
     # Display current configuration
     config_col1, config_col2 = st.columns(2)
@@ -2180,7 +1970,9 @@ def main():
     
     # Start analysis button (either from main button or sidebar)
     main_button_clicked = getattr(st.session_state, 'start_analysis_main', False)
-    sidebar_button_clicked = st.button("🚀 Start Analysis", type="primary", use_container_width=True)
+    sidebar_button_clicked = st.button("Start Analysis", type="primary", use_container_width=True)
+    
+    st.markdown("</div>", unsafe_allow_html=True)
     
     if main_button_clicked or sidebar_button_clicked:
         # Reset the main button state
@@ -2200,14 +1992,14 @@ def main():
                 system = setup_theme_extraction_system(api_keys, config)
             
             # Run analysis with progress updates
-            status_text.text("🔍 Step 1/4: Collecting article URLs...")
+            status_text.text("Step 1/4: Collecting article URLs...")
             progress_bar.progress(0.25)
             
             with st.spinner("Analyzing website..."):
                 results = system.analyze_website(config['max_articles'])
             
             progress_bar.progress(1.0)
-            status_text.text("✅ Analysis complete!")
+            status_text.text("Analysis complete!")
             
             # Store results and API keys in session state
             st.session_state.analysis_results = results
@@ -2215,10 +2007,10 @@ def main():
             st.session_state.api_keys = api_keys  # Store for clustering analysis
             
             # Success message
-            st.success(f"🎉 Successfully analyzed {results.total_articles} articles!")
+            st.success(f"Successfully analyzed {results.total_articles} articles!")
             
         except Exception as e:
-            st.error(f"❌ Analysis failed: {str(e)}")
+            st.error(f"Analysis failed: {str(e)}")
             st.exception(e)
             return
     
@@ -2228,11 +2020,16 @@ def main():
         display_analysis_results(st.session_state.analysis_results)
     
     # Footer
-    st.markdown("---")
     st.markdown("""
-    <div style="text-align: center; color: #666; margin-top: 2rem;">
-        <p>🧠 Theme Extraction System | Built with Streamlit</p>
-        <p>For technical support, check the <a href="https://github.com/your-repo">documentation</a></p>
+    <div class="platform-footer">
+        <div style="display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 1rem;">
+            <div class="section-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                AI
+            </div>
+            <h3 style="margin: 0; color: white;">AI Theme Extraction Platform</h3>
+        </div>
+        <p style="margin-bottom: 0.5rem;">Built with Streamlit • Powered by Advanced AI</p>
+        <p style="margin: 0;">For technical support, check the <a href="https://github.com/your-repo">documentation</a></p>
     </div>
     """, unsafe_allow_html=True)
 
