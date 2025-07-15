@@ -383,7 +383,7 @@ AARP/
 ├── advanced_analytics.py      # Analytics and visualizations
 └── env_template.txt           # Environment template
 ```
-
+```
 ## 🎨 Visualization Outputs
 
 The system generates various visualizations:
@@ -419,7 +419,7 @@ The system generates various visualizations:
 ```bash
 python run_theme_analysis.py --log-level DEBUG
 ```
-```
+
 
 ## 📄 Additional Documentation
 
