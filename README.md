@@ -365,7 +365,7 @@ The system automatically filters out non-article content:
 - How-to guides and tutorials
 - Opinion pieces and analysis
 
-```
+
 
 ## 🗂️ Project Structure
 
@@ -383,7 +383,7 @@ AARP/
 ├── advanced_analytics.py      # Analytics and visualizations
 └── env_template.txt           # Environment template
 ```
-```
+
 ## 🎨 Visualization Outputs
 
 The system generates various visualizations:
