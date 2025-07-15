@@ -605,102 +605,81 @@ def generate_cluster_names_with_llm(clusters, api_keys):
     return cluster_names
 
 def create_theme_clustering_analysis(results, api_keys):
-    """Perform theme clustering analysis using the EXACT same method as run_theme_analysis.py"""
+    """Perform theme clustering analysis - cluster the THEMES, not articles"""
     if not results or not results.articles:
         return None
     
+    # Collect all themes first
+    from collections import Counter
+    all_themes = []
+    for article in results.articles:
+        if article.themes:
+            all_themes.extend(article.themes)
+    
+    theme_counts = Counter(all_themes)
+    unique_themes = list(set(all_themes))
+    
+    if len(unique_themes) < 5:
+        return None
+    
     try:
-        # Use the EXACT same approach as theme_extractor.py
+        # Use advanced clustering to cluster the THEMES themselves
         from advanced_clustering import AdvancedContentClustering
         
-        # Convert articles to dict format for advanced clustering (same as theme_extractor.py)
-        articles_dict = []
-        for article in results.articles:
-            articles_dict.append({
-                'title': article.title,
-                'themes': article.themes or [],
-                'url': article.url,
-                'content': getattr(article, 'content', ''),
-                'category': getattr(article, 'category', ''),
-                'word_count': getattr(article, 'word_count', 0),
-                'publish_date': getattr(article, 'publish_date', '')
-            })
-        
-        if len(articles_dict) < 5:
-            return None
-        
-        # Initialize advanced clustering with empty config (same as theme_extractor.py)
+        # Initialize advanced clustering
         advanced_clustering = AdvancedContentClustering({})
         
-        # Run the EXACT same comprehensive analysis
-        clustering_results = advanced_clustering.run_comprehensive_analysis(articles_dict)
+        # Create theme documents for clustering (each theme becomes a "document")
+        theme_docs = []
+        for theme in unique_themes:
+            theme_docs.append({
+                'title': theme,
+                'themes': [theme],  # Each theme clusters itself
+                'content': theme,   # Use theme text as content
+                'url': f"theme_{theme}",
+                'category': '',
+                'word_count': len(theme.split()),
+                'publish_date': ''
+            })
         
-        if not clustering_results or 'clustering' not in clustering_results:
-            return None
+        # Run clustering on theme documents
+        clustering_results = advanced_clustering.run_comprehensive_analysis(theme_docs)
         
-        # Extract the hierarchical clustering results (same as theme_extractor.py output)
-        clustering_data = clustering_results.get('clustering', {})
-        
-        # Get hierarchical clustering results
-        if 'hierarchical' in clustering_data:
-            hier_data = clustering_data['hierarchical']
+        if clustering_results and 'clustering' in clustering_results:
+            clustering_data = clustering_results.get('clustering', {})
             
-            # Check if we have cluster_labels instead of pre-made clusters
-            if 'cluster_labels' in hier_data and 'clusters' not in hier_data:
-                # Convert cluster_labels to actual clusters with theme names
-                cluster_labels = hier_data['cluster_labels']
+            if 'hierarchical' in clustering_data:
+                hier_data = clustering_data['hierarchical']
+                cluster_labels = hier_data.get('cluster_labels', [])
                 
-                # Count theme frequencies
-                from collections import Counter
-                all_themes = []
-                for article in results.articles:
-                    if article.themes:
-                        all_themes.extend(article.themes)
-                theme_counts = Counter(all_themes)
-                unique_themes = list(set(all_themes))
-                
-                # Map labels to themes
+                # Convert labels to actual theme clusters
                 clusters = {}
                 for i, label in enumerate(cluster_labels):
-                    if i < len(unique_themes):  # Safety check
+                    if i < len(unique_themes):
                         theme = unique_themes[i]
                         if label not in clusters:
                             clusters[label] = []
                         clusters[label].append(theme)
                 
-            else:
-                # Use pre-made clusters if available
-                clusters = hier_data.get('clusters', {})
+                # Generate cluster names using LLM
+                cluster_names = generate_cluster_names_with_llm(clusters, api_keys)
                 
-                # Count theme frequencies
-                from collections import Counter
-                all_themes = []
-                for article in results.articles:
-                    if article.themes:
-                        all_themes.extend(article.themes)
-                theme_counts = Counter(all_themes)
-            
-            n_clusters = hier_data.get('optimal_clusters', len(clusters))
-            
-            # Generate cluster names using LLM
-            cluster_names = generate_cluster_names_with_llm(clusters, api_keys)
-            
-            return {
-                'clusters': clusters,
-                'cluster_names': cluster_names,
-                'theme_counts': theme_counts,
-                'n_clusters': n_clusters,
-                'clustering_method': 'Hierarchical (Advanced)',
-                'advanced_metrics': {
-                    'total_themes': len(set(all_themes)),
-                    'outliers': 0,  # Hierarchical doesn't have outliers
-                    'largest_cluster': max(len(themes) for themes in clusters.values()) if clusters else 0,
-                    'smallest_cluster': min(len(themes) for themes in clusters.values()) if clusters else 0
-                },
-                'full_clustering_results': clustering_results  # Include full results for advanced display
-            }
+                return {
+                    'clusters': clusters,
+                    'cluster_names': cluster_names,
+                    'theme_counts': theme_counts,
+                    'n_clusters': len(clusters),
+                    'clustering_method': 'Hierarchical (Advanced)',
+                    'advanced_metrics': {
+                        'total_themes': len(unique_themes),
+                        'outliers': 0,
+                        'largest_cluster': max(len(themes) for themes in clusters.values()) if clusters else 0,
+                        'smallest_cluster': min(len(themes) for themes in clusters.values()) if clusters else 0
+                    }
+                }
         
-        return None
+        # If advanced clustering fails, fall back to simple
+        return create_simple_theme_clustering(results, api_keys)
         
     except ImportError:
         logger.warning("Advanced clustering not available, falling back to simple K-means")
@@ -779,8 +758,12 @@ def create_simple_theme_clustering(results, api_keys):
             'theme_counts': theme_counts,
             'n_clusters': n_clusters,
             'clustering_method': 'K-means (Simple)',
-            'silhouette_score': 0,
-            'advanced_metrics': None
+            'advanced_metrics': {
+                'total_themes': len(unique_themes),
+                'outliers': 0,
+                'largest_cluster': max(len(themes) for themes in clusters.values()) if clusters else 0,
+                'smallest_cluster': min(len(themes) for themes in clusters.values()) if clusters else 0
+            }
         }
         
     except Exception as e:
