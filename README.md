@@ -1,6 +1,6 @@
 # Theme Extraction System
 
-A powerful, AI-driven system for extracting key themes from any website's articles using advanced web scraping and multiple LLM providers.
+AI-driven system for extracting key themes from any website's articles using advanced web scraping and multiple LLM providers.
 
 ## 🎯 Overview
 
