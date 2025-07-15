@@ -582,10 +582,13 @@ def generate_cluster_names_with_llm(clusters, api_keys):
                 
                 for cluster_id, themes in clusters.items():
                     prompt = f"""
-                    Create a short cluster name (2-4 words) for these themes:
-                    {', '.join(themes[:10])}
+                    Analyze these themes and create a concise, descriptive cluster name:
+                    Themes: {', '.join(themes[:10])}
                     
-                    Return only the cluster name.
+                    Requirements:
+                    - Name should capture the main topic/concept
+                    - Keep it short and professional
+                    - Return only the cluster name, nothing else
                     """
                     
                     response = model.generate_content(prompt)
@@ -598,10 +601,13 @@ def generate_cluster_names_with_llm(clusters, api_keys):
                 
                 for cluster_id, themes in clusters.items():
                     prompt = f"""
-                    Create a short cluster name (2-4 words) for these themes:
-                    {', '.join(themes[:10])}
+                    Analyze these themes and create a concise, descriptive cluster name:
+                    Themes: {', '.join(themes[:10])}
                     
-                    Return only the cluster name.
+                    Requirements:
+                    - Name should capture the main topic/concept
+                    - Keep it short and professional
+                    - Return only the cluster name, nothing else
                     """
                     
                     headers = {
