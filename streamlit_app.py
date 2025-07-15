@@ -12,12 +12,21 @@ import matplotlib.pyplot as plt
 import io
 import base64
 from typing import Dict, List, Optional
+import logging
 
 # Import your existing system
 from theme_extractor import ThemeExtractionSystem
 from advanced_analytics import AdvancedAnalytics
 from advanced_clustering import AdvancedClustering
-
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    handlers=[
+        logging.StreamHandler()
+    ]
+)
+logger = logging.getLogger(__name__)
 # Page configuration
 st.set_page_config(
     page_title="Universal Theme Extraction System",
