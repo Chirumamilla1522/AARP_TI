@@ -365,45 +365,6 @@ The system automatically filters out non-article content:
 - How-to guides and tutorials
 - Opinion pieces and analysis
 
-## 📈 Advanced Features
-
-### Hierarchical Clustering
-
-Automatically groups articles by theme similarity:
-
-```bash
-python advanced_clustering.py
-```
-
-### Advanced Analytics
-
-Generate comprehensive visualizations:
-
-```bash
-python advanced_analytics.py
-```
-
-### Custom Configuration
-
-Create domain-specific configurations:
-
-```bash
-python setup_environment.py
-```
-
-## 🧪 Testing
-
-Test the system functionality:
-
-```bash
-# Test with a small number of articles
-python run_theme_analysis.py --url https://www.bbc.com/news --articles 5
-
-# Test different domains
-python run_theme_analysis.py --url https://techcrunch.com --articles 10
-
-# Test section restriction
-python run_theme_analysis.py --url https://www.aarp.org/health/ --restrict-to-section --articles 10
 ```
 
 ## 🗂️ Project Structure
@@ -431,7 +392,6 @@ The system generates various visualizations:
 - **Theme Networks** - Relationship maps between themes
 - **Cluster Dendrograms** - Hierarchical article groupings
 - **Distribution Charts** - Theme frequency analysis
-- **Executive Summaries** - AI-generated insights
 
 ## 🛠️ Troubleshooting
 
@@ -464,15 +424,3 @@ python run_theme_analysis.py --log-level DEBUG
 
 - **[Quick Start Guide](QUICK_START_GUIDE.md)** - Get running in 5 minutes
 - **[Technical Documentation](TECHNICAL_DOCUMENTATION.md)** - Developer guide and architecture details
-
-## 📄 License
-
-This project is developed for AARP Services Inc. internship assignment.
-
-## 🤝 Contributing
-
-This is an internship project. For questions or issues, please contact the development team.
-
-## 📞 Support
-
-For technical support or questions about the system, please refer to the documentation or contact the development team.
