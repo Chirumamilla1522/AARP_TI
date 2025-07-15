@@ -582,13 +582,10 @@ def generate_cluster_names_with_llm(clusters, api_keys):
                 
                 for cluster_id, themes in clusters.items():
                     prompt = f"""
-                    Analyze these themes and create a concise, descriptive cluster name:
-                    Themes: {', '.join(themes[:10])}
+                    Create a short cluster name (2-4 words) for these themes:
+                    {', '.join(themes[:10])}
                     
-                    Requirements:
-                    - Name should capture the main topic/concept
-                    - Keep it short and professional
-                    - Return only the cluster name, nothing else
+                    Return only the cluster name.
                     """
                     
                     response = model.generate_content(prompt)
@@ -601,13 +598,10 @@ def generate_cluster_names_with_llm(clusters, api_keys):
                 
                 for cluster_id, themes in clusters.items():
                     prompt = f"""
-                    Analyze these themes and create a concise, descriptive cluster name:
-                    Themes: {', '.join(themes[:10])}
+                    Create a short cluster name (2-4 words) for these themes:
+                    {', '.join(themes[:10])}
                     
-                    Requirements:
-                    - Name should capture the main topic/concept
-                    - Keep it short and professional
-                    - Return only the cluster name, nothing else
+                    Return only the cluster name.
                     """
                     
                     headers = {
@@ -1317,6 +1311,34 @@ def generate_network_description_with_llm(network_metrics, api_keys):
                 response = model.generate_content(prompt)
                 return response.text.strip()
                 
+            elif provider == 'openrouter' and key:
+                import requests
+                
+                headers = {
+                    "Authorization": f"Bearer {key}",
+                    "Content-Type": "application/json"
+                }
+                
+                data = {
+                    "model": "meta-llama/llama-3.3-70b-instruct:free",
+                    "messages": [{"role": "user", "content": prompt}],
+                    "max_tokens": 150,
+                    "temperature": 0.3
+                }
+                
+                response = requests.post(
+                    "https://openrouter.ai/api/v1/chat/completions",
+                    headers=headers,
+                    json=data,
+                    timeout=30
+                )
+                
+                if response.status_code == 200:
+                    result = response.json()
+                    return result['choices'][0]['message']['content'].strip()
+                else:
+                    logger.debug(f"OpenRouter API error for network description: {response.status_code}")
+                
         except Exception as e:
             logger.debug(f"Failed to generate network description with {provider}: {e}")
             continue
@@ -1338,7 +1360,7 @@ def display_analysis_results(results):
     # Summary statistics
     st.markdown("## 📊 Analysis Summary")
     
-    col1, col2, col3 = st.columns(3)
+    col1, col2, col3, col4 = st.columns(4)
     
     with col1:
         st.metric("Total Articles", results.total_articles)
@@ -1348,6 +1370,11 @@ def display_analysis_results(results):
         st.metric("Successful Extractions", successful_articles)
     
     with col3:
+        if results.theme_analysis and results.theme_analysis.get('top_themes'):
+            unique_themes = len(results.theme_analysis['top_themes'])
+            st.metric("Unique Themes", unique_themes)
+    
+    with col4:
         if results.articles:
             avg_word_count = sum(a.word_count or 0 for a in results.articles) / len(results.articles)
             st.metric("Avg Word Count", f"{avg_word_count:.0f}")
@@ -1455,102 +1482,6 @@ def display_analysis_results(results):
             """)
     else:
         st.info("Not enough themes for clustering analysis (minimum 5 required)")
-    
-    # Theme network visualization
-    st.markdown("## 🕸️ Theme Network Analysis")
-    
-    network_fig = create_theme_network_visualization(results)
-    if network_fig:
-        st.plotly_chart(network_fig, use_container_width=True)
-        
-        # Generate LLM description if network metrics are available
-        if hasattr(network_fig, 'network_metrics'):
-            api_keys = get_api_keys()
-            llm_description = generate_network_description_with_llm(network_fig.network_metrics, api_keys)
-            if llm_description and llm_description.strip():
-                st.info(f"🤖 **AI Network Analysis:** {llm_description}")
-        
-        # Count unique themes for context
-        all_themes = set()
-        for article in results.articles:
-            if article.themes:
-                all_themes.update(article.themes)
-        
-        total_themes = len(all_themes)
-        
-        # Dynamic explanation based on network type
-        if "Knowledge Graph" in network_fig.layout.title.text:
-            st.markdown(f"""
-            **🌐 Knowledge Graph Network** (Found {total_themes} unique themes)
-            
-            This network is built using the advanced clustering system's knowledge graph, 
-            which captures semantic relationships between themes.
-            
-            **How to read this network:**
-            - **Nodes (circles)** represent themes (size = frequency)
-            - **Lines** connect themes that are semantically related
-            - **Colors**: coral=isolated, light blue=lightly connected, dark blue=highly connected
-            - **Clusters** of connected themes indicate related topic areas
-            
-            This shows the relationships between different themes in your content based on semantic similarity.
-            """)
-        elif "frequency-based" in network_fig.layout.title.text:
-            st.markdown(f"""
-            **📊 Frequency-Based Theme Display** (Found {total_themes} unique themes)
-            
-            With highly diverse content, themes appear independently:
-            - **Coral nodes** = isolated themes (most frequent ones shown)
-            - **Blue nodes** = themes with some connections
-            - **Node size** = how often the theme appears
-            
-            This suggests your content covers a very broad range of topics with little overlap.
-            """)
-        else:
-            st.markdown(f"""
-            **🔗 Co-occurrence Network** (Found {total_themes} unique themes)
-            
-            **How to read this network:**
-            - **Nodes (circles)** represent themes (size = frequency)
-            - **Lines** connect themes that appear together in articles
-            - **Colors**: coral=isolated, light blue=lightly connected, dark blue=highly connected
-            - **Clusters** of connected themes indicate related topic areas
-            
-            This shows the relationships between different themes in your content.
-            """)
-            
-        # Add insights about theme diversity
-        if total_themes > 30:
-            st.info(f"""
-            💡 **High Theme Diversity Detected** ({total_themes} unique themes)
-            
-            Your content covers a very diverse range of topics! This suggests:
-            - Rich, varied content across many subject areas
-            - Each article focuses on specific, distinct themes
-            - Excellent topical coverage for comprehensive websites
-            """)
-    else:
-        # More informative error message
-        all_themes = set()
-        for article in results.articles:
-            if article.themes:
-                all_themes.update(article.themes)
-        
-        total_themes = len(all_themes)
-        
-        if total_themes > 0:
-            st.warning(f"""
-            📊 **Theme Analysis Results** ({total_themes} unique themes found)
-            
-            Unable to create network visualization due to:
-            - Very diverse themes with minimal connections
-            - Each theme appears in isolation
-            
-            This actually indicates **high content diversity** - your website covers many distinct topics!
-            
-            **Alternative:** Check the Theme Clustering Analysis above for grouped insights.
-            """)
-        else:
-            st.info("No themes available for network visualization")
     
     # Detailed results
     st.markdown("## 📋 Detailed Results")
