@@ -272,7 +272,7 @@ def initialize_session_state():
 
 def create_api_key_sidebar():
     """Create sidebar for API key configuration"""
-    st.sidebar.markdown("## 🔑 API Key Configuration")
+    st.sidebar.markdown("## API Key Configuration")
     
     # API Key input section
     st.sidebar.markdown("### Enter Your API Keys")
@@ -360,7 +360,7 @@ def create_simple_sidebar():
     """Create simplified sidebar with just advanced options"""
     
     # Advanced options (collapsed by default)
-    with st.sidebar.expander("🔧 Advanced Options", expanded=False):
+    with st.sidebar.expander(" Advanced Options", expanded=False):
         request_delay = st.slider(
             "Request Delay (seconds)",
             min_value=0.5,
