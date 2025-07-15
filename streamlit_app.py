@@ -50,50 +50,199 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Custom CSS for better styling
+# Enhanced Custom CSS for better styling
 st.markdown("""
 <style>
+    /* Import Google Fonts */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    
+    /* Global Styles */
+    .main .block-container {
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+        max-width: 1200px;
+    }
+    
+    /* Headers */
     .main-header {
-        font-size: 3rem;
-        color: #1f77b4;
+        font-family: 'Inter', sans-serif;
+        font-size: 3.5rem;
+        font-weight: 700;
+        color: #1e3a8a;
         text-align: center;
-        margin-bottom: 2rem;
-    }
-    .sub-header {
-        font-size: 1.5rem;
-        color: #ff7f0e;
         margin-bottom: 1rem;
+        background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
     }
-    .info-box {
-        background-color: #f0f2f6;
-        padding: 1rem;
-        border-radius: 0.5rem;
-        border-left: 4px solid #1f77b4;
-        margin: 1rem 0;
+    
+    .sub-header {
+        font-family: 'Inter', sans-serif;
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 1.5rem;
+        text-align: center;
     }
-    .success-box {
-        background-color: #d4edda;
-        color: #155724;
-        padding: 1rem;
-        border-radius: 0.5rem;
-        border-left: 4px solid #28a745;
-        margin: 1rem 0;
+    
+    .section-header {
+        font-family: 'Inter', sans-serif;
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #e5e7eb;
     }
-    .warning-box {
-        background-color: #fff3cd;
-        color: #856404;
-        padding: 1rem;
-        border-radius: 0.5rem;
-        border-left: 4px solid #ffc107;
+    
+    /* Cards and Boxes */
+    .info-card {
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        padding: 1.5rem;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
         margin: 1rem 0;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     }
-    .error-box {
-        background-color: #f8d7da;
-        color: #721c24;
-        padding: 1rem;
-        border-radius: 0.5rem;
-        border-left: 4px solid #dc3545;
+    
+    .success-card {
+        background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+        color: #065f46;
+        padding: 1.5rem;
+        border-radius: 12px;
+        border: 1px solid #a7f3d0;
         margin: 1rem 0;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    
+    .warning-card {
+        background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+        color: #92400e;
+        padding: 1.5rem;
+        border-radius: 12px;
+        border: 1px solid #fde68a;
+        margin: 1rem 0;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    
+    .error-card {
+        background: linear-gradient(135deg, #fef2f2 0%, #fecaca 100%);
+        color: #991b1b;
+        padding: 1.5rem;
+        border-radius: 12px;
+        border: 1px solid #fca5a5;
+        margin: 1rem 0;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    
+    /* Links and Buttons */
+    .api-link {
+        display: inline-block;
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        color: white !important;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        margin: 0.5rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    
+    .api-link:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 15px -3px rgba(0, 0, 0, 0.1);
+        text-decoration: none;
+        color: white !important;
+    }
+    
+    .article-link {
+        display: inline-block;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white !important;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 500;
+        margin: 0.25rem;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+    }
+    
+    .article-link:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px -2px rgba(0, 0, 0, 0.1);
+        text-decoration: none;
+        color: white !important;
+    }
+    
+    /* Metrics */
+    .metric-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+        text-align: center;
+        box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        margin: 0.5rem;
+    }
+    
+    .metric-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #1e3a8a;
+        margin-bottom: 0.5rem;
+    }
+    
+    .metric-label {
+        font-size: 0.9rem;
+        color: #6b7280;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    
+    /* Progress bars */
+    .stProgress > div > div > div > div {
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        border-radius: 4px;
+    }
+    
+    /* Sidebar improvements */
+    .css-1d391kg {
+        background-color: #f8fafc;
+    }
+    
+    /* Tables */
+    .dataframe {
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+    
+    /* Feature highlight box */
+    .feature-box {
+        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        border: 2px solid #0ea5e9;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin: 1rem 0;
+        text-align: center;
+    }
+    
+    .feature-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #0c4a6e;
+        margin-bottom: 0.5rem;
+    }
+    
+    .feature-description {
+        color: #0369a1;
+        font-size: 0.95rem;
+        line-height: 1.5;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -154,23 +303,42 @@ def create_api_key_sidebar():
         st.sidebar.warning("⚠️ No API keys configured. Will use keyword extraction.")
     
     # API Key Information
-    with st.sidebar.expander("📋 How to Get API Keys"):
+    with st.sidebar.expander("📋 How to Get API Keys", expanded=True):
         st.markdown("""
-        **🔵 OpenAI (Best Quality)**
-        - Visit: [OpenAI API Keys](https://platform.openai.com/api-keys)
-        - Sign up → Create new secret key
-        - ⚠️ Requires payment method
+        <div style="text-align: center; margin-bottom: 1rem;">
+            <h4 style="color: #1f2937; margin-bottom: 1rem;">🚀 Get Your API Keys</h4>
+        </div>
+        """, unsafe_allow_html=True)
         
-        **🟢 Google Gemini (Free Tier)**
-        - Visit: [Google AI Studio](https://aistudio.google.com/app/apikey)
-        - Sign in → Create API Key
-        - ✅ Generous free tier
+        # OpenAI
+        st.markdown("""
+        <div style="background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+            <h5 style="color: #1e40af; margin-bottom: 0.5rem;">🔵 OpenAI (Best Quality)</h5>
+            <p style="color: #374151; font-size: 0.9rem; margin-bottom: 0.5rem;">Premium AI models with excellent results</p>
+            <a href="https://platform.openai.com/api-keys" target="_blank" class="api-link">Get OpenAI API Key</a>
+            <p style="color: #dc2626; font-size: 0.8rem; margin-top: 0.5rem;">⚠️ Requires payment method</p>
+        </div>
+        """, unsafe_allow_html=True)
         
-        **🟡 OpenRouter (Open Source)**
-        - Visit: [OpenRouter Keys](https://openrouter.ai/keys)
-        - Sign up → Create Key
-        - 💰 Pay-per-use pricing
-        """)
+        # Gemini
+        st.markdown("""
+        <div style="background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+            <h5 style="color: #166534; margin-bottom: 0.5rem;">🟢 Google Gemini (Free Tier)</h5>
+            <p style="color: #374151; font-size: 0.9rem; margin-bottom: 0.5rem;">Fast and accurate with generous free limits</p>
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" class="api-link" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">Get Gemini API Key</a>
+            <p style="color: #16a34a; font-size: 0.8rem; margin-top: 0.5rem;">✅ Generous free tier available</p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        # OpenRouter
+        st.markdown("""
+        <div style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+            <h5 style="color: #92400e; margin-bottom: 0.5rem;">🟡 OpenRouter (Open Source)</h5>
+            <p style="color: #374151; font-size: 0.9rem; margin-bottom: 0.5rem;">Access to various open-source models</p>
+            <a href="https://openrouter.ai/keys" target="_blank" class="api-link" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">Get OpenRouter API Key</a>
+            <p style="color: #d97706; font-size: 0.8rem; margin-top: 0.5rem;">💰 Pay-per-use pricing</p>
+        </div>
+        """, unsafe_allow_html=True)
     
     return api_keys
 
@@ -403,21 +571,47 @@ def display_analysis_results(results):
     articles_with_themes = [a for a in results.get('articles', []) if a.get('themes')]
     
     if articles_with_themes:
-        # Create DataFrame for display
-        df_data = []
-        for article in articles_with_themes:
-            df_data.append({
-                'Title': article.get('title', 'N/A')[:100] + '...' if len(article.get('title', '')) > 100 else article.get('title', 'N/A'),
-                'Themes': ', '.join(article.get('themes', [])),
-                'Word Count': article.get('word_count', 0),
-                'URL': article.get('url', 'N/A')
-            })
+        st.markdown('<h3 class="section-header">📄 Analyzed Articles</h3>', unsafe_allow_html=True)
         
-        df = pd.DataFrame(df_data)
-        st.dataframe(df, use_container_width=True)
+        # Display articles in a more visually appealing way
+        for i, article in enumerate(articles_with_themes, 1):
+            title = article.get('title', 'N/A')
+            themes = article.get('themes', [])
+            word_count = article.get('word_count', 0)
+            url = article.get('url', 'N/A')
+            
+            # Create article card
+            st.markdown(f"""
+            <div class="info-card" style="margin-bottom: 1rem;">
+                <h4 style="color: #1f2937; margin-bottom: 0.5rem;">📖 {i}. {title}</h4>
+                <p style="color: #4b5563; margin-bottom: 0.5rem;"><strong>Themes:</strong> {', '.join(themes) if themes else 'No themes extracted'}</p>
+                <p style="color: #6b7280; margin-bottom: 0.5rem;"><strong>Word Count:</strong> {word_count:,}</p>
+                <a href="{url}" target="_blank" class="article-link">🔗 View Original Article</a>
+            </div>
+            """, unsafe_allow_html=True)
+        
+        # Also show as table for those who prefer it
+        with st.expander("📊 View as Table", expanded=False):
+            df_data = []
+            for article in articles_with_themes:
+                df_data.append({
+                    'Title': article.get('title', 'N/A')[:80] + '...' if len(article.get('title', '')) > 80 else article.get('title', 'N/A'),
+                    'Themes': ', '.join(article.get('themes', [])),
+                    'Word Count': article.get('word_count', 0),
+                    'URL': article.get('url', 'N/A')
+                })
+            
+            df = pd.DataFrame(df_data)
+            st.dataframe(df, use_container_width=True)
         
         # Download options
-        st.markdown("## 💾 Download Results")
+        st.markdown('<h3 class="section-header">💾 Download Results</h3>', unsafe_allow_html=True)
+        
+        st.markdown("""
+        <div class="info-card">
+            <p style="color: #4b5563; margin-bottom: 1rem;">Save your analysis results in your preferred format:</p>
+        </div>
+        """, unsafe_allow_html=True)
         
         col1, col2 = st.columns(2)
         
@@ -428,7 +622,8 @@ def display_analysis_results(results):
                 label="📄 Download JSON",
                 data=json_data,
                 file_name=f"theme_analysis_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
-                mime="application/json"
+                mime="application/json",
+                use_container_width=True
             )
         
         with col2:
@@ -438,7 +633,8 @@ def display_analysis_results(results):
                 label="📊 Download CSV",
                 data=csv_data,
                 file_name=f"theme_analysis_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
-                mime="text/csv"
+                mime="text/csv",
+                use_container_width=True
             )
     else:
         st.warning("No articles with extracted themes found")
@@ -449,11 +645,26 @@ def main():
     
     # Header
     st.markdown('<h1 class="main-header">🧠 Universal Theme Extraction System</h1>', unsafe_allow_html=True)
-    st.markdown('<p style="text-align: center; font-size: 1.2rem; color: #666;">Extract key themes from any website using AI-powered analysis</p>', unsafe_allow_html=True)
+    st.markdown('<p class="sub-header">Extract key themes from any website using AI-powered analysis</p>', unsafe_allow_html=True)
+    
+    # Feature highlights
+    st.markdown("""
+    <div class="feature-box">
+        <div class="feature-title">🚀 Powerful AI-Driven Analysis</div>
+        <div class="feature-description">
+            Automatically scrape articles and extract meaningful themes using OpenAI, Google Gemini, or OpenRouter models
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
     
     # Show system status
     if not ADVANCED_ANALYTICS_AVAILABLE or not ADVANCED_CLUSTERING_AVAILABLE:
-        st.info("ℹ️ Running in streamlined mode - some advanced features are disabled for better compatibility")
+        st.markdown("""
+        <div class="warning-card">
+            <strong>ℹ️ Streamlined Mode Active</strong><br>
+            Running in compatibility mode - some advanced features are disabled for better deployment compatibility
+        </div>
+        """, unsafe_allow_html=True)
     
     # Sidebar configuration
     api_keys = create_api_key_sidebar()
@@ -462,47 +673,56 @@ def main():
     # Main content area
     if not config['url']:
         st.markdown("""
-        <div class="info-box">
-            <h3>🚀 Getting Started</h3>
-            <p>Welcome to the Universal Theme Extraction System! This tool analyzes articles from any website and extracts key themes using advanced AI.</p>
-            <p><strong>To get started:</strong></p>
-            <ol>
-                <li>Enter at least one API key in the sidebar (optional but recommended)</li>
-                <li>Enter a website URL to analyze</li>
-                <li>Configure your analysis settings</li>
-                <li>Click "Start Analysis" to begin</li>
+        <div class="info-card">
+            <h3 style="color: #1f2937; margin-bottom: 1rem;">🚀 Getting Started</h3>
+            <p style="color: #4b5563; font-size: 1.1rem; margin-bottom: 1rem;">Welcome to the Universal Theme Extraction System! This tool analyzes articles from any website and extracts key themes using advanced AI.</p>
+            <p style="color: #1f2937; font-weight: 600; margin-bottom: 0.5rem;">To get started:</p>
+            <ol style="color: #4b5563; margin-left: 1rem;">
+                <li style="margin-bottom: 0.5rem;">Enter at least one API key in the sidebar (optional but recommended)</li>
+                <li style="margin-bottom: 0.5rem;">Enter a website URL to analyze</li>
+                <li style="margin-bottom: 0.5rem;">Configure your analysis settings</li>
+                <li style="margin-bottom: 0.5rem;">Click "Start Analysis" to begin</li>
             </ol>
         </div>
         """, unsafe_allow_html=True)
         
         # Example websites
-        st.markdown("### 🌐 Example Websites to Try")
+        st.markdown('<h3 class="section-header">🌐 Example Websites to Try</h3>', unsafe_allow_html=True)
         
         example_cols = st.columns(3)
         
         with example_cols[0]:
             st.markdown("""
-            **📰 News**
-            - https://www.bbc.com/news
-            - https://www.cnn.com
-            - https://www.reuters.com
-            """)
+            <div class="info-card">
+                <h4 style="color: #dc2626; margin-bottom: 1rem;">📰 News & Media</h4>
+                <a href="https://www.bbc.com/news" target="_blank" class="article-link">BBC News</a><br>
+                <a href="https://www.cnn.com" target="_blank" class="article-link">CNN</a><br>
+                <a href="https://www.reuters.com" target="_blank" class="article-link">Reuters</a><br>
+                <a href="https://www.npr.org" target="_blank" class="article-link">NPR</a>
+            </div>
+            """, unsafe_allow_html=True)
         
         with example_cols[1]:
             st.markdown("""
-            **💻 Technology**
-            - https://techcrunch.com
-            - https://www.wired.com
-            - https://arstechnica.com
-            """)
+            <div class="info-card">
+                <h4 style="color: #2563eb; margin-bottom: 1rem;">💻 Technology</h4>
+                <a href="https://techcrunch.com" target="_blank" class="article-link">TechCrunch</a><br>
+                <a href="https://www.wired.com" target="_blank" class="article-link">Wired</a><br>
+                <a href="https://arstechnica.com" target="_blank" class="article-link">Ars Technica</a><br>
+                <a href="https://www.theverge.com" target="_blank" class="article-link">The Verge</a>
+            </div>
+            """, unsafe_allow_html=True)
         
         with example_cols[2]:
             st.markdown("""
-            **🏥 Health**
-            - https://www.healthline.com
-            - https://www.webmd.com
-            - https://www.aarp.org/health/
-            """)
+            <div class="info-card">
+                <h4 style="color: #16a34a; margin-bottom: 1rem;">🏥 Health & Wellness</h4>
+                <a href="https://www.healthline.com" target="_blank" class="article-link">Healthline</a><br>
+                <a href="https://www.webmd.com" target="_blank" class="article-link">WebMD</a><br>
+                <a href="https://www.aarp.org/health/" target="_blank" class="article-link">AARP Health</a><br>
+                <a href="https://www.mayoclinic.org" target="_blank" class="article-link">Mayo Clinic</a>
+            </div>
+            """, unsafe_allow_html=True)
         
         return
     
