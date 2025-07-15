@@ -593,6 +593,49 @@ def generate_cluster_names_with_llm(clusters, api_keys):
                 
                 return cluster_names
                 
+            elif provider == 'openrouter' and key:
+                import requests
+                
+                for cluster_id, themes in clusters.items():
+                    prompt = f"""
+                    Create a short cluster name (2-4 words) for these themes:
+                    {', '.join(themes[:10])}
+                    
+                    Return only the cluster name.
+                    """
+                    
+                    headers = {
+                        "Authorization": f"Bearer {key}",
+                        "Content-Type": "application/json"
+                    }
+                    
+                    data = {
+                        "model": "meta-llama/llama-3.3-70b-instruct:free",
+                        "messages": [{"role": "user", "content": prompt}],
+                        "max_tokens": 20,
+                        "temperature": 0.3
+                    }
+                    
+                    response = requests.post(
+                        "https://openrouter.ai/api/v1/chat/completions",
+                        headers=headers,
+                        json=data,
+                        timeout=30
+                    )
+                    
+                    if response.status_code == 200:
+                        result = response.json()
+                        cluster_names[cluster_id] = result['choices'][0]['message']['content'].strip()
+                    else:
+                        logger.debug(f"OpenRouter API error: {response.status_code}")
+                        break  # Stop trying OpenRouter for other clusters
+                
+                # Only return if we successfully got names for all clusters
+                if len(cluster_names) == len(clusters):
+                    return cluster_names
+                else:
+                    cluster_names = {}  # Reset and try next provider
+                
         except Exception as e:
             logger.debug(f"Failed to generate cluster names with {provider}: {e}")
             continue
