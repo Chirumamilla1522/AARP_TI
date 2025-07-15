@@ -597,10 +597,30 @@ def generate_cluster_names_with_llm(clusters, api_keys):
             logger.debug(f"Failed to generate cluster names with {provider}: {e}")
             continue
     
-    # Fallback to simple names if LLM fails
+    # Fallback to descriptive names if LLM fails
     for cluster_id, themes in clusters.items():
-        # Use the most common theme as cluster name
-        cluster_names[cluster_id] = f"Cluster {cluster_id}: {themes[0] if themes else 'Unknown'}"
+        if themes:
+            # Create descriptive name from common words in themes
+            all_words = []
+            for theme in themes:
+                all_words.extend(theme.lower().split())
+            
+            # Find most common words (excluding common words)
+            from collections import Counter
+            word_counts = Counter(all_words)
+            common_words = {'the', 'and', 'or', 'of', 'in', 'on', 'at', 'to', 'for', 'with', 'by', 'from', 'a', 'an', 'is', 'are', 'was', 'were'}
+            
+            # Get meaningful words
+            meaningful_words = [(word, count) for word, count in word_counts.most_common(3) 
+                              if word not in common_words and len(word) > 2]
+            
+            if meaningful_words:
+                cluster_name = " & ".join([word.capitalize() for word, _ in meaningful_words[:2]])
+                cluster_names[cluster_id] = f"{cluster_name} Topics"
+            else:
+                cluster_names[cluster_id] = f"Theme Group {cluster_id + 1}"
+        else:
+            cluster_names[cluster_id] = f"Empty Cluster {cluster_id}"
     
     return cluster_names
 
@@ -642,8 +662,33 @@ def create_theme_clustering_analysis(results, api_keys):
                 'publish_date': ''
             })
         
-        # Run clustering on theme documents
-        clustering_results = advanced_clustering.run_comprehensive_analysis(theme_docs)
+        # Calculate optimal number of clusters based on theme count
+        n_themes = len(unique_themes)
+        if n_themes < 6:
+            optimal_clusters = max(2, n_themes // 2)
+        elif n_themes < 15:
+            optimal_clusters = max(3, n_themes // 3)
+        elif n_themes < 30:
+            optimal_clusters = max(5, n_themes // 4)
+        else:
+            optimal_clusters = max(8, min(15, n_themes // 4))
+        
+        # Run clustering on theme documents with optimal cluster count
+        # Since run_comprehensive_analysis uses default n_clusters=5, we'll call hierarchical_clustering directly
+        df = advanced_clustering.prepare_data(theme_docs)
+        embeddings = advanced_clustering.generate_embeddings(df['content'].tolist())
+        hierarchical_results = advanced_clustering.hierarchical_clustering(embeddings, n_clusters=optimal_clusters)
+        
+        clustering_results = {
+            'clustering': {
+                'hierarchical': hierarchical_results
+            },
+            'metadata': {
+                'n_articles': len(theme_docs),
+                'analysis_timestamp': 'theme_clustering',
+                'embedding_dimension': embeddings.shape[1] if embeddings.size > 0 else 0
+            }
+        }
         
         if clustering_results and 'clustering' in clustering_results:
             clustering_data = clustering_results.get('clustering', {})
