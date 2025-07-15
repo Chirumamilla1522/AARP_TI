@@ -757,7 +757,7 @@ def create_theme_clustering_analysis(results, api_keys):
                     'cluster_names': cluster_names,
                     'theme_counts': theme_counts,
                     'n_clusters': len(clusters),
-                    'clustering_method': 'Hierarchical (Advanced)',
+                    'clustering_method': 'Hierarchical',
                     'advanced_metrics': {
                         'total_themes': len(unique_themes),
                         'outliers': 0,
