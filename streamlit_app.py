@@ -692,8 +692,9 @@ def create_theme_network_visualization(results):
                         pair = tuple(sorted([theme1, theme2]))
                         theme_pairs[pair] += 1
         
-        if not theme_pairs:
-            return None
+        # If no co-occurrences, try semantic similarity approach
+        if not theme_pairs and theme_counts:
+            return create_semantic_theme_network(theme_counts)
         
         # Create network graph
         G = nx.Graph()
@@ -702,16 +703,25 @@ def create_theme_network_visualization(results):
         for theme, count in theme_counts.items():
             G.add_node(theme, size=count)
         
-        # Add edges (co-occurrences) with weights
+        # Add edges (co-occurrences) with weights - lowered threshold
+        min_weight = 1 if len(theme_pairs) > 20 else 1  # Include single co-occurrences
         for (theme1, theme2), weight in theme_pairs.items():
-            if weight > 1:  # Only show themes that co-occur multiple times
+            if weight >= min_weight:
                 G.add_edge(theme1, theme2, weight=weight)
         
-        if len(G.nodes()) < 3:
+        # If still too few connections, add most frequent themes without connections
+        if len(G.edges()) < 3:
+            # Add top themes as isolated nodes for visualization
+            top_themes = theme_counts.most_common(min(15, len(theme_counts)))
+            for theme, count in top_themes:
+                if theme not in G.nodes():
+                    G.add_node(theme, size=count)
+        
+        if len(G.nodes()) < 2:
             return None
         
         # Create interactive plot using Plotly
-        pos = nx.spring_layout(G, k=1, iterations=50)
+        pos = nx.spring_layout(G, k=2, iterations=100) if len(G.edges()) > 0 else nx.circular_layout(G)
         
         # Prepare edge traces
         edge_x = []
@@ -737,37 +747,55 @@ def create_theme_network_visualization(results):
         node_y = []
         node_text = []
         node_sizes = []
+        node_colors = []
+        hover_text = []
         
         for node in G.nodes():
             x, y = pos[node]
             node_x.append(x)
             node_y.append(y)
-            node_text.append(node)
-            node_sizes.append(G.nodes[node]['size'] * 5)  # Scale size
+            node_text.append(node[:20] + "..." if len(node) > 20 else node)  # Truncate long themes
+            node_size = G.nodes[node]['size']
+            node_sizes.append(max(20, min(60, node_size * 8)))  # Scale size with limits
+            
+            # Color nodes based on connectivity
+            connections = len(list(G.neighbors(node)))
+            if connections == 0:
+                node_colors.append('lightcoral')  # Isolated themes
+            elif connections <= 2:
+                node_colors.append('lightblue')   # Lightly connected
+            else:
+                node_colors.append('darkblue')    # Highly connected
+            
+            hover_text.append(f"{node}<br>Frequency: {node_size}<br>Connections: {connections}")
         
         node_trace = go.Scatter(
             x=node_x, y=node_y,
             mode='markers+text',
             hoverinfo='text',
+            hovertext=hover_text,
             text=node_text,
             textposition="middle center",
+            textfont=dict(size=10),
             marker=dict(
                 size=node_sizes,
-                color='lightblue',
-                line=dict(width=2, color='darkblue')
+                color=node_colors,
+                line=dict(width=2, color='white'),
+                opacity=0.8
             )
         )
         
         # Create figure
-        fig = go.Figure(data=[edge_trace, node_trace],
+        connection_type = "co-occurrence" if len(G.edges()) > 0 else "frequency-based"
+        fig = go.Figure(data=[edge_trace, node_trace] if len(G.edges()) > 0 else [node_trace],
                        layout=go.Layout(
-                        title='Theme Network Analysis',
+                        title=f'Theme Network Analysis ({connection_type})',
                         titlefont_size=16,
                         showlegend=False,
                         hovermode='closest',
                         margin=dict(b=20,l=5,r=5,t=40),
                         annotations=[ dict(
-                            text="Node size = theme frequency, Connected themes = co-occur in articles",
+                            text=f"Total themes: {len(G.nodes())} | Connections: {len(G.edges())} | Colors: coral=isolated, blue=connected",
                             showarrow=False,
                             xref="paper", yref="paper",
                             x=0.005, y=-0.002 ) ],
@@ -779,6 +807,105 @@ def create_theme_network_visualization(results):
         
     except Exception as e:
         logger.error(f"Theme network creation failed: {e}")
+        return None
+
+
+def create_semantic_theme_network(theme_counts):
+    """Create theme network based on semantic similarity when co-occurrence data is sparse"""
+    try:
+        import networkx as nx
+        from difflib import SequenceMatcher
+        
+        themes = list(theme_counts.keys())
+        if len(themes) < 2:
+            return None
+        
+        # Create graph with similarity-based connections
+        G = nx.Graph()
+        
+        # Add nodes
+        for theme, count in theme_counts.items():
+            G.add_node(theme, size=count)
+        
+        # Add edges based on text similarity
+        for i, theme1 in enumerate(themes):
+            for theme2 in themes[i+1:]:
+                # Calculate similarity (simple word overlap)
+                words1 = set(theme1.lower().split())
+                words2 = set(theme2.lower().split())
+                similarity = len(words1.intersection(words2)) / max(len(words1), len(words2))
+                
+                # Add edge if themes share significant words
+                if similarity > 0.2:  # 20% word overlap
+                    G.add_edge(theme1, theme2, weight=similarity)
+        
+        # Use circular layout for better readability
+        pos = nx.circular_layout(G)
+        
+        # Create visualization similar to co-occurrence network
+        edge_x, edge_y = [], []
+        for edge in G.edges():
+            x0, y0 = pos[edge[0]]
+            x1, y1 = pos[edge[1]]
+            edge_x.extend([x0, x1, None])
+            edge_y.extend([y0, y1, None])
+        
+        edge_trace = go.Scatter(
+            x=edge_x, y=edge_y,
+            line=dict(width=1, color='lightgray'),
+            hoverinfo='none',
+            mode='lines'
+        )
+        
+        # Node traces
+        node_x, node_y, node_text, node_sizes = [], [], [], []
+        hover_text = []
+        
+        for node in G.nodes():
+            x, y = pos[node]
+            node_x.append(x)
+            node_y.append(y)
+            node_text.append(node[:15] + "..." if len(node) > 15 else node)
+            node_size = G.nodes[node]['size']
+            node_sizes.append(max(15, min(50, node_size * 6)))
+            hover_text.append(f"{node}<br>Frequency: {node_size}")
+        
+        node_trace = go.Scatter(
+            x=node_x, y=node_y,
+            mode='markers+text',
+            hoverinfo='text',
+            hovertext=hover_text,
+            text=node_text,
+            textposition="middle center",
+            textfont=dict(size=8),
+            marker=dict(
+                size=node_sizes,
+                color='lightgreen',
+                line=dict(width=1, color='darkgreen'),
+                opacity=0.7
+            )
+        )
+        
+        fig = go.Figure(data=[edge_trace, node_trace] if len(G.edges()) > 0 else [node_trace],
+                       layout=go.Layout(
+                        title='Theme Network Analysis (semantic similarity)',
+                        titlefont_size=16,
+                        showlegend=False,
+                        hovermode='closest',
+                        margin=dict(b=20,l=5,r=5,t=40),
+                        annotations=[ dict(
+                            text=f"Semantic connections based on word overlap | Themes: {len(G.nodes())}",
+                            showarrow=False,
+                            xref="paper", yref="paper",
+                            x=0.005, y=-0.002 ) ],
+                        xaxis=dict(showgrid=False, zeroline=False, showticklabels=False),
+                        yaxis=dict(showgrid=False, zeroline=False, showticklabels=False))
+                        )
+        
+        return fig
+        
+    except Exception as e:
+        logger.error(f"Semantic theme network creation failed: {e}")
         return None
 
 def display_analysis_results(results):
@@ -862,15 +989,84 @@ def display_analysis_results(results):
     network_fig = create_theme_network_visualization(results)
     if network_fig:
         st.plotly_chart(network_fig, use_container_width=True)
-        st.markdown("""
-        **How to read this network:**
-        - **Nodes (circles)** represent themes
-        - **Node size** indicates how frequently the theme appears
-        - **Connections (lines)** show themes that often appear together in the same articles
-        - **Clusters** of connected themes indicate related topic areas
-        """)
+        
+        # Count unique themes for context
+        all_themes = set()
+        for article in results.articles:
+            if article.themes:
+                all_themes.update(article.themes)
+        
+        total_themes = len(all_themes)
+        
+        # Dynamic explanation based on network type
+        if "semantic similarity" in network_fig.layout.title.text:
+            st.markdown(f"""
+            **🌐 Semantic Similarity Network** (Found {total_themes} unique themes)
+            
+            When themes rarely co-occur in the same articles, we create connections based on semantic similarity:
+            - **Green nodes** represent individual themes (size = frequency)
+            - **Lines** connect themes that share common words
+            - **Layout** arranged for optimal readability
+            
+            This visualization helps identify themes that are conceptually related even if they don't appear together.
+            """)
+        elif "frequency-based" in network_fig.layout.title.text:
+            st.markdown(f"""
+            **📊 Frequency-Based Theme Display** (Found {total_themes} unique themes)
+            
+            With highly diverse content, themes appear independently:
+            - **Coral nodes** = isolated themes (most frequent ones shown)
+            - **Blue nodes** = themes with some connections
+            - **Node size** = how often the theme appears
+            
+            This suggests your content covers a very broad range of topics with little overlap.
+            """)
+        else:
+            st.markdown(f"""
+            **🔗 Co-occurrence Network** (Found {total_themes} unique themes)
+            
+            **How to read this network:**
+            - **Nodes (circles)** represent themes (size = frequency)
+            - **Lines** connect themes that appear together in articles
+            - **Colors**: coral=isolated, light blue=lightly connected, dark blue=highly connected
+            - **Clusters** of connected themes indicate related topic areas
+            
+            This shows the relationships between different themes in your content.
+            """)
+            
+        # Add insights about theme diversity
+        if total_themes > 30:
+            st.info(f"""
+            💡 **High Theme Diversity Detected** ({total_themes} unique themes)
+            
+            Your content covers a very diverse range of topics! This suggests:
+            - Rich, varied content across many subject areas
+            - Each article focuses on specific, distinct themes
+            - Excellent topical coverage for comprehensive websites
+            """)
     else:
-        st.info("Not enough theme co-occurrences for network visualization")
+        # More informative error message
+        all_themes = set()
+        for article in results.articles:
+            if article.themes:
+                all_themes.update(article.themes)
+        
+        total_themes = len(all_themes)
+        
+        if total_themes > 0:
+            st.warning(f"""
+            📊 **Theme Analysis Results** ({total_themes} unique themes found)
+            
+            Unable to create network visualization due to:
+            - Very diverse themes with minimal connections
+            - Each theme appears in isolation
+            
+            This actually indicates **high content diversity** - your website covers many distinct topics!
+            
+            **Alternative:** Check the Theme Clustering Analysis above for grouped insights.
+            """)
+        else:
+            st.info("No themes available for network visualization")
     
     # Detailed results
     st.markdown("## 📋 Detailed Results")
