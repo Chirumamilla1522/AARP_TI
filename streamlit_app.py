@@ -404,13 +404,50 @@ def setup_theme_extraction_system(api_keys: Dict[str, str], config: Dict):
     # Create system instance
     system = ThemeExtractionSystem()
     
-    # Update configuration
-    system.config['target_website']['base_url'] = config['url']
-    system.config['target_website']['max_articles'] = config['max_articles']
-    system.config['target_website']['request_delay'] = config['request_delay']
-    system.config['target_website']['timeout'] = config['timeout']
-    system.config['target_website']['restrict_to_section'] = config['restrict_to_section']
-    system.config['article_filtering']['min_content_length'] = config['min_content_length']
+    # Update configuration using the underlying config dictionary
+    # The ConfigManager.config is the actual dictionary we need to modify
+    try:
+        # Ensure required sections exist
+        if 'target_website' not in system.config.config:
+            system.config.config['target_website'] = {}
+        if 'llm' not in system.config.config:
+            system.config.config['llm'] = {}
+            
+        # Update target website configuration
+        system.config.config['target_website']['base_url'] = config['url']
+        system.config.config['target_website']['max_articles'] = config['max_articles']
+        system.config.config['target_website']['request_delay'] = config['request_delay']
+        system.config.config['target_website']['timeout'] = config['timeout']
+        system.config.config['target_website']['restrict_to_section'] = config['restrict_to_section']
+        
+        # Make sure the article_filtering section exists
+        if 'article_filtering' not in system.config.config['target_website']:
+            system.config.config['target_website']['article_filtering'] = {}
+        
+        system.config.config['target_website']['article_filtering']['min_content_length'] = config['min_content_length']
+        
+        # Set preferred provider if specified
+        if config.get('preferred_provider') and config['preferred_provider'] != 'auto':
+            system.config.config['llm']['preferred_provider'] = config['preferred_provider']
+            
+    except Exception as e:
+        logger.error(f"Configuration setup error: {e}")
+        # Fallback to basic configuration
+        system.config.config.update({
+            'target_website': {
+                'base_url': config['url'],
+                'max_articles': config['max_articles'],
+                'request_delay': config['request_delay'],
+                'timeout': config['timeout'],
+                'restrict_to_section': config['restrict_to_section'],
+                'article_filtering': {
+                    'min_content_length': config['min_content_length']
+                }
+            },
+            'llm': {
+                'preferred_provider': config.get('preferred_provider', 'auto')
+            }
+        })
     
     return system
 
@@ -818,7 +855,7 @@ def main():
             progress_bar.progress(0.25)
             
             with st.spinner("Analyzing website..."):
-                results = system.analyze_website()
+                results = system.analyze_website(config['max_articles'])
             
             progress_bar.progress(1.0)
             status_text.text("✅ Analysis complete!")
