@@ -1,6 +1,6 @@
 # Theme Extraction System
 
-AI-driven system for extracting key themes from any website's articles using advanced web scraping and multiple LLM providers.
+A powerful, AI-driven system for extracting key themes from any website's articles using advanced web scraping and multiple LLM providers.
 
 ## 🎯 Overview
 
@@ -36,29 +36,164 @@ This system automatically scrapes articles from any website and uses Large Langu
 - **Interactive Visualizations** - Charts, graphs, and network diagrams
 - **Detailed Analysis Reports** - Complete breakdown of findings
 
-## 🚀 Quick Start
+## 🔧 Prerequisites & Setup
 
-### 1. Installation
+### 📋 System Requirements
+
+- **Python 3.8+**
+- **Internet connection** for web scraping
+- **API keys** for LLM providers (optional - system works without them)
+
+### 🔑 API Keys Setup (Recommended First Step)
+
+For enhanced LLM-powered theme extraction, set up your API keys **before** running the system:
+
+#### How to Obtain API Keys
+
+**OpenAI API Key:**
+
+1. Visit [OpenAI API](https://platform.openai.com/api-keys)
+2. Sign up or log in to your account
+3. Click "Create new secret key"
+4. Copy the key (starts with `sk-`)
+5. Note: Requires payment method for usage
+
+**Google Gemini API Key:**
+
+1. Go to [Google AI Studio](https://aistudio.google.com/app/apikey)
+2. Sign in with your Google account
+3. Click "Create API Key"
+4. Select existing project or create new one
+5. Copy the generated key
+6. Note: Has free tier with generous limits
+
+**OpenRouter API Key:**
+
+1. Visit [OpenRouter](https://openrouter.ai/keys)
+2. Sign up or log in
+3. Click "Create Key"
+4. Copy the key (starts with `sk-`)
+5. Note: Pay-per-use for various open-source models
+
+#### Setup Options
+
+#### Option A: Interactive Setup (Easiest)
 
 ```bash
-# Clone or download the project
+python setup_api_keys.py
+```
+
+#### Option B: Manual Setup
+
+Create a `.env` file in the project root:
+
+```env
+OPENAI_API_KEY=your_openai_key_here
+GEMINI_API_KEY=your_gemini_key_here
+OPENROUTER_API_KEY=your_openrouter_key_here
+```
+
+#### Option C: Configuration File
+
+Edit `config.yaml`:
+
+```yaml
+llm:
+  api_keys:
+    openai: "your_openai_key_here"
+    gemini: "your_gemini_key_here"
+    openrouter: "your_openrouter_key_here"
+```
+
+**Note**: The system works without API keys using universal keyword extraction, but LLM providers give much better results.
+
+### 📦 Installation
+
+```bash
+# Navigate to project directory
 cd AARP
 
 # Install dependencies
 pip install -r requirements.txt
 ```
 
-### 2. Basic Usage
+## 🌐 Web Interface
 
-#### Option A: Interactive Mode (Recommended)
+For an easier, browser-based experience, use the Streamlit web interface:
+
+### 🚀 Quick Launch
+
+```bash
+# Option 1: Direct Streamlit command
+streamlit run streamlit_app.py
+
+# Option 2: Using the launch script
+python launch_web_app.py
+```
+
+### 🎯 Web Interface Features
+
+- **🔑 Built-in API Key Management** - Secure input boxes for all LLM providers
+- **📊 Real-time Progress Tracking** - Visual progress bars and status updates
+- **📈 Interactive Visualizations** - Plotly charts and word clouds
+- **💾 Easy Downloads** - One-click JSON and CSV export
+- **🎨 User-friendly Interface** - No command-line experience required
+- **⚙️ Advanced Configuration** - All settings accessible via sidebar
+
+### 🖥️ Web Interface Usage
+
+1. **Launch the web app**:
+
+   ```bash
+   python launch_web_app.py
+   ```
+
+2. **Open your browser** to `http://localhost:8501`
+
+3. **Configure API keys** in the sidebar (optional but recommended)
+
+4. **Enter website URL** and adjust settings
+
+5. **Click "Start Analysis"** and watch the progress
+
+6. **View results** with interactive charts and download options
+
+### 🔧 Web Interface Configuration
+
+The web interface provides:
+
+- **API Key Input Boxes** - Secure password fields for each provider
+- **Real-time Status** - Shows which providers are configured
+- **Help Links** - Direct links to API key registration pages
+- **Advanced Settings** - Request delays, timeouts, content filtering
+- **Progress Visualization** - Step-by-step analysis progress
+
+### 📱 Browser Compatibility
+
+The web interface works on:
+
+- **Chrome** (recommended)
+- **Firefox**
+- **Safari**
+- **Edge**
+- **Mobile browsers** (responsive design)
+
+## 🚀 Usage
+
+### 🎯 Quick Start (Interactive Mode)
 
 ```bash
 python run_theme_analysis.py
 ```
 
-The system will prompt you for a website URL and configuration options.
+The system will prompt you for:
 
-#### Option B: Command Line
+1. Website URL to analyze
+2. Number of articles (default: 50)
+3. Link scope preferences
+4. Other configuration options
+
+### 💻 Command Line Usage
 
 ```bash
 # Analyze a specific website
@@ -74,31 +209,18 @@ python run_theme_analysis.py --url https://www.aarp.org/health/ --restrict-to-se
 python run_theme_analysis.py --config my_config.yaml
 ```
 
-### 3. API Keys Setup (Optional)
-
-For enhanced LLM-powered theme extraction:
-
-#### Interactive Setup
+### 📊 Example Usage
 
 ```bash
-python setup_api_keys.py
+# Analyze BBC News (50 articles)
+python run_theme_analysis.py --url https://www.bbc.com/news
+
+# Analyze TechCrunch (25 articles)
+python run_theme_analysis.py --url https://techcrunch.com --articles 25
+
+# Analyze AARP Health section only
+python run_theme_analysis.py --url https://www.aarp.org/health/ --restrict-to-section
 ```
-
-#### Manual Setup
-
-Create a `.env` file or edit `config.yaml`:
-
-```env
-OPENAI_API_KEY=your_openai_key_here
-GEMINI_API_KEY=your_gemini_key_here
-OPENROUTER_API_KEY=your_openrouter_key_here
-```
-
-## 📋 System Requirements
-
-- **Python 3.8+**
-- **Internet connection** for web scraping
-- **API keys** for LLM providers (optional - system works without them)
 
 ## 🔧 Configuration
 
@@ -137,35 +259,7 @@ llm:
 
 ## 📊 Output Examples
 
-### Theme Analysis Report
-
-```json
-{
-  "analysis_date": "2024-01-15T10:30:00",
-  "total_articles": 50,
-  "articles": [
-    {
-      "title": "AI Technology Trends in 2024",
-      "themes": [
-        "artificial intelligence",
-        "technology trends",
-        "machine learning"
-      ],
-      "word_count": 1200,
-      "url": "https://example.com/ai-trends"
-    }
-  ],
-  "theme_analysis": {
-    "top_themes": [
-      ["artificial intelligence", 15],
-      ["technology trends", 12],
-      ["machine learning", 10]
-    ]
-  }
-}
-```
-
-### Progress Display
+### Real-time Progress Display
 
 ```
 🚀 STARTING THEME EXTRACTION ANALYSIS
@@ -192,60 +286,41 @@ llm:
    🏷️  Themes: healthcare technology, medical innovation, patient care
 ```
 
-## 🗂️ Project Structure
+### Generated Reports
 
-```
-AARP/
-├── theme_extractor.py          # Core theme extraction system
-├── run_theme_analysis.py       # Main command-line interface
-├── config.yaml                 # Configuration file
-├── requirements.txt            # Python dependencies
-├── setup_api_keys.py          # API key setup utility
-├── setup_environment.py       # Environment setup
-├── advanced_clustering.py     # Clustering analysis
-├── advanced_analytics.py      # Analytics and visualizations
-└── env_template.txt           # Environment template
-```
+After analysis, you'll find:
 
-## 🧪 Testing
+- `theme_analysis_report.json` - Detailed analysis results
+- `theme_analysis_report.csv` - Spreadsheet format
+- `executive_summary.md` - AI-generated insights
+- Various `.png` files - Visualizations and charts
 
-Test the system functionality:
+### Theme Analysis Report Example
 
-```bash
-# Test with a small number of articles
-python run_theme_analysis.py --url https://www.bbc.com/news --articles 5
-
-# Test different domains
-python run_theme_analysis.py --url https://techcrunch.com --articles 10
-
-# Test section restriction
-python run_theme_analysis.py --url https://www.aarp.org/health/ --restrict-to-section --articles 10
-```
-
-## 📈 Advanced Features
-
-### Hierarchical Clustering
-
-Automatically groups articles by theme similarity:
-
-```bash
-python advanced_clustering.py
-```
-
-### Advanced Analytics
-
-Generate comprehensive visualizations:
-
-```bash
-python advanced_analytics.py
-```
-
-### Custom Configuration
-
-Create domain-specific configurations:
-
-```bash
-python setup_environment.py
+```json
+{
+  "analysis_date": "2024-01-15T10:30:00",
+  "total_articles": 50,
+  "articles": [
+    {
+      "title": "AI Technology Trends in 2024",
+      "themes": [
+        "artificial intelligence",
+        "technology trends",
+        "machine learning"
+      ],
+      "word_count": 1200,
+      "url": "https://example.com/ai-trends"
+    }
+  ],
+  "theme_analysis": {
+    "top_themes": [
+      ["artificial intelligence", 15],
+      ["technology trends", 12],
+      ["machine learning", 10]
+    ]
+  }
+}
 ```
 
 ## 🔗 Link Scope Control
@@ -307,6 +382,64 @@ The system automatically filters out non-article content:
 - How-to guides and tutorials
 - Opinion pieces and analysis
 
+## 📈 Advanced Features
+
+### Hierarchical Clustering
+
+Automatically groups articles by theme similarity:
+
+```bash
+python advanced_clustering.py
+```
+
+### Advanced Analytics
+
+Generate comprehensive visualizations:
+
+```bash
+python advanced_analytics.py
+```
+
+### Custom Configuration
+
+Create domain-specific configurations:
+
+```bash
+python setup_environment.py
+```
+
+## 🧪 Testing
+
+Test the system functionality:
+
+```bash
+# Test with a small number of articles
+python run_theme_analysis.py --url https://www.bbc.com/news --articles 5
+
+# Test different domains
+python run_theme_analysis.py --url https://techcrunch.com --articles 10
+
+# Test section restriction
+python run_theme_analysis.py --url https://www.aarp.org/health/ --restrict-to-section --articles 10
+```
+
+## 🗂️ Project Structure
+
+```
+AARP/
+├── theme_extractor.py          # Core theme extraction system
+├── run_theme_analysis.py       # Main command-line interface
+├── streamlit_app.py            # Web interface application
+├── launch_web_app.py           # Web interface launcher
+├── config.yaml                 # Configuration file
+├── requirements.txt            # Python dependencies
+├── setup_api_keys.py          # API key setup utility
+├── setup_environment.py       # Environment setup
+├── advanced_clustering.py     # Clustering analysis
+├── advanced_analytics.py      # Analytics and visualizations
+└── env_template.txt           # Environment template
+```
+
 ## 🎨 Visualization Outputs
 
 The system generates various visualizations:
@@ -343,6 +476,11 @@ The system generates various visualizations:
 ```bash
 python run_theme_analysis.py --log-level DEBUG
 ```
+
+## 📄 Additional Documentation
+
+- **[Quick Start Guide](QUICK_START_GUIDE.md)** - Get running in 5 minutes
+- **[Technical Documentation](TECHNICAL_DOCUMENTATION.md)** - Developer guide and architecture details
 
 ## 📄 License
 
