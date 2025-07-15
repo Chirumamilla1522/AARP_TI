@@ -4,6 +4,7 @@ import json
 import os
 import tempfile
 import time
+import logging
 from datetime import datetime
 import plotly.express as px
 import plotly.graph_objects as go
@@ -12,12 +13,7 @@ import matplotlib.pyplot as plt
 import io
 import base64
 from typing import Dict, List, Optional
-import logging
 
-# Import your existing system
-from theme_extractor import ThemeExtractionSystem
-from advanced_analytics import AdvancedAnalytics
-from advanced_clustering import AdvancedClustering
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
@@ -27,6 +23,25 @@ logging.basicConfig(
     ]
 )
 logger = logging.getLogger(__name__)
+
+# Import your existing system
+from theme_extractor import ThemeExtractionSystem
+
+# Try to import advanced analytics (optional)
+try:
+    from advanced_analytics import AdvancedAnalytics
+    ADVANCED_ANALYTICS_AVAILABLE = True
+except ImportError:
+    ADVANCED_ANALYTICS_AVAILABLE = False
+    logger.debug("Advanced analytics not available - running in streamlined mode")
+
+try:
+    from advanced_clustering import AdvancedContentClustering
+    ADVANCED_CLUSTERING_AVAILABLE = True
+except ImportError:
+    ADVANCED_CLUSTERING_AVAILABLE = False
+    logger.debug("Advanced clustering not available - running in streamlined mode")
+
 # Page configuration
 st.set_page_config(
     page_title="Universal Theme Extraction System",
@@ -307,27 +322,32 @@ def create_word_cloud(results):
     if not all_themes:
         return None
     
-    # Create word cloud
-    text = ' '.join(all_themes)
-    wordcloud = WordCloud(
-        width=800,
-        height=400,
-        background_color='white',
-        colormap='viridis',
-        max_words=50
-    ).generate(text)
-    
-    # Convert to image
-    fig, ax = plt.subplots(figsize=(10, 5))
-    ax.imshow(wordcloud, interpolation='bilinear')
-    ax.axis('off')
-    
-    # Save to bytes
-    img_buffer = io.BytesIO()
-    plt.savefig(img_buffer, format='png', bbox_inches='tight', dpi=300)
-    img_buffer.seek(0)
-    
-    return img_buffer
+    try:
+        # Create word cloud
+        text = ' '.join(all_themes)
+        wordcloud = WordCloud(
+            width=800,
+            height=400,
+            background_color='white',
+            colormap='viridis',
+            max_words=50
+        ).generate(text)
+        
+        # Convert to image
+        fig, ax = plt.subplots(figsize=(10, 5))
+        ax.imshow(wordcloud, interpolation='bilinear')
+        ax.axis('off')
+        
+        # Save to bytes
+        img_buffer = io.BytesIO()
+        plt.savefig(img_buffer, format='png', bbox_inches='tight', dpi=300)
+        img_buffer.seek(0)
+        plt.close()
+        
+        return img_buffer
+    except Exception as e:
+        st.warning(f"Could not generate word cloud: {e}")
+        return None
 
 def display_analysis_results(results):
     """Display comprehensive analysis results"""
@@ -353,8 +373,10 @@ def display_analysis_results(results):
             st.metric("Unique Themes", unique_themes)
     
     with col4:
-        avg_word_count = sum(a.get('word_count', 0) for a in results.get('articles', [])) / max(len(results.get('articles', [])), 1)
-        st.metric("Avg Word Count", f"{avg_word_count:.0f}")
+        articles = results.get('articles', [])
+        if articles:
+            avg_word_count = sum(a.get('word_count', 0) for a in articles) / len(articles)
+            st.metric("Avg Word Count", f"{avg_word_count:.0f}")
     
     # Theme analysis chart
     st.markdown("## 📈 Theme Analysis")
@@ -362,6 +384,8 @@ def display_analysis_results(results):
     chart = create_theme_analysis_charts(results)
     if chart:
         st.plotly_chart(chart, use_container_width=True)
+    else:
+        st.info("No theme data available for visualization")
     
     # Word cloud
     st.markdown("## ☁️ Theme Word Cloud")
@@ -369,6 +393,8 @@ def display_analysis_results(results):
     word_cloud_img = create_word_cloud(results)
     if word_cloud_img:
         st.image(word_cloud_img, use_column_width=True)
+    else:
+        st.info("No themes available for word cloud generation")
     
     # Detailed results
     st.markdown("## 📋 Detailed Results")
@@ -414,6 +440,8 @@ def display_analysis_results(results):
                 file_name=f"theme_analysis_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
                 mime="text/csv"
             )
+    else:
+        st.warning("No articles with extracted themes found")
 
 def main():
     """Main Streamlit application"""
@@ -422,6 +450,10 @@ def main():
     # Header
     st.markdown('<h1 class="main-header">🧠 Universal Theme Extraction System</h1>', unsafe_allow_html=True)
     st.markdown('<p style="text-align: center; font-size: 1.2rem; color: #666;">Extract key themes from any website using AI-powered analysis</p>', unsafe_allow_html=True)
+    
+    # Show system status
+    if not ADVANCED_ANALYTICS_AVAILABLE or not ADVANCED_CLUSTERING_AVAILABLE:
+        st.info("ℹ️ Running in streamlined mode - some advanced features are disabled for better compatibility")
     
     # Sidebar configuration
     api_keys = create_api_key_sidebar()
@@ -511,11 +543,10 @@ def main():
             with st.spinner("Setting up analysis system..."):
                 system = setup_theme_extraction_system(api_keys, config)
             
-            # Run analysis
+            # Run analysis with progress updates
             status_text.text("🔍 Step 1/4: Collecting article URLs...")
-            progress_bar.progress(0.1)
+            progress_bar.progress(0.25)
             
-            # Simulate the analysis process with progress updates
             with st.spinner("Analyzing website..."):
                 results = system.analyze_website()
             
