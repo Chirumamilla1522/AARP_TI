@@ -44,8 +44,8 @@ except ImportError:
 
 # Page configuration
 st.set_page_config(
-    page_title="Theme Extraction System",
-    page_icon="🧠",
+    page_title="AI Theme Extraction Platform",
+    page_icon="⚡",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -54,209 +54,539 @@ st.set_page_config(
 st.markdown("""
 <style>
     /* Import Google Fonts */
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap');
+    
+    /* Root Variables for Consistent Design */
+    :root {
+        --primary-blue: #2563eb;
+        --primary-blue-dark: #1d4ed8;
+        --secondary-blue: #3b82f6;
+        --accent-green: #10b981;
+        --accent-orange: #f59e0b;
+        --accent-red: #ef4444;
+        --gray-50: #f9fafb;
+        --gray-100: #f3f4f6;
+        --gray-200: #e5e7eb;
+        --gray-300: #d1d5db;
+        --gray-600: #4b5563;
+        --gray-700: #374151;
+        --gray-800: #1f2937;
+        --gray-900: #111827;
+        --success-green: #059669;
+        --warning-yellow: #d97706;
+        --error-red: #dc2626;
+        --border-radius: 12px;
+        --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
     
     /* Global Styles */
     .main .block-container {
-        padding-top: 2rem;
+        padding-top: 1.5rem;
         padding-bottom: 2rem;
-        max-width: 1200px;
+        max-width: 1400px;
     }
     
-    /* Headers */
+    /* Modern Header Design */
+    .platform-header {
+        background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 50%, var(--accent-green) 100%);
+        border-radius: var(--border-radius);
+        padding: 2.5rem 2rem;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .platform-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>') repeat;
+        opacity: 0.3;
+    }
+    
     .main-header {
         font-family: 'Inter', sans-serif;
-        font-size: 3.5rem;
-        font-weight: 700;
-        color: #1e3a8a;
+        font-size: 3rem;
+        font-weight: 800;
+        color: white;
         text-align: center;
         margin-bottom: 1rem;
-        background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
+        position: relative;
+        z-index: 2;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        letter-spacing: -0.025em;
     }
     
-    .sub-header {
+    .header-subtitle {
         font-family: 'Inter', sans-serif;
-        font-size: 1.8rem;
-        font-weight: 600;
-        color: #374151;
-        margin-bottom: 1.5rem;
+        font-size: 1.25rem;
+        font-weight: 400;
+        color: rgba(255, 255, 255, 0.9);
         text-align: center;
+        position: relative;
+        z-index: 2;
+        margin-bottom: 0;
+    }
+    
+    .header-badges {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 1.5rem;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .feature-badge {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: var(--transition);
+    }
+    
+    .feature-badge:hover {
+        background: rgba(255, 255, 255, 0.25);
+        transform: translateY(-1px);
+    }
+    
+    /* Section Headers with Modern Design */
+    .section-container {
+        background: white;
+        border-radius: var(--border-radius);
+        border: 1px solid var(--gray-200);
+        padding: 2rem;
+        margin: 1.5rem 0;
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+    }
+    
+    .section-container:hover {
+        box-shadow: var(--shadow-md);
     }
     
     .section-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--gray-100);
+    }
+    
+    .section-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: white;
+        flex-shrink: 0;
+    }
+    
+    .section-title {
         font-family: 'Inter', sans-serif;
-        font-size: 1.4rem;
-        font-weight: 600;
-        color: #1f2937;
-        margin-top: 2rem;
-        margin-bottom: 1rem;
-        padding-bottom: 0.5rem;
-        border-bottom: 2px solid #e5e7eb;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--gray-800);
+        margin: 0;
+        flex-grow: 1;
     }
     
-    /* Cards and Boxes */
-    .info-card {
-        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    .section-description {
+        font-size: 0.95rem;
+        color: var(--gray-600);
+        margin: 0;
+    }
+    
+    /* Status Cards */
+    .status-card {
+        border-radius: var(--border-radius);
         padding: 1.5rem;
-        border-radius: 12px;
-        border: 1px solid #e2e8f0;
         margin: 1rem 0;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        border-left: 4px solid;
+        position: relative;
+        backdrop-filter: blur(10px);
     }
     
-    .success-card {
+    .status-card.success {
         background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+        border-color: var(--success-green);
         color: #065f46;
-        padding: 1.5rem;
-        border-radius: 12px;
-        border: 1px solid #a7f3d0;
-        margin: 1rem 0;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     }
     
-    .warning-card {
+    .status-card.warning {
         background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+        border-color: var(--warning-yellow);
         color: #92400e;
-        padding: 1.5rem;
-        border-radius: 12px;
-        border: 1px solid #fde68a;
-        margin: 1rem 0;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     }
     
-    .error-card {
+    .status-card.error {
         background: linear-gradient(135deg, #fef2f2 0%, #fecaca 100%);
+        border-color: var(--error-red);
         color: #991b1b;
-        padding: 1.5rem;
-        border-radius: 12px;
-        border: 1px solid #fca5a5;
-        margin: 1rem 0;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     }
     
-    /* Links and Buttons */
-    .api-link {
-        display: inline-block;
-        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-        color: white !important;
-        padding: 0.75rem 1.5rem;
-        border-radius: 8px;
-        text-decoration: none;
+    .status-card.info {
+        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        border-color: var(--primary-blue);
+        color: #1e40af;
+    }
+    
+    /* Modern Button Styles */
+    .action-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-dark) 100%);
+        color: white;
+        border: none;
+        border-radius: var(--border-radius);
+        padding: 0.875rem 1.75rem;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.95rem;
         font-weight: 600;
-        margin: 0.5rem;
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        text-decoration: none;
+        cursor: pointer;
+        transition: var(--transition);
+        box-shadow: var(--shadow-sm);
+        position: relative;
+        overflow: hidden;
     }
     
-    .api-link:hover {
+    .action-button:hover {
         transform: translateY(-2px);
-        box-shadow: 0 8px 15px -3px rgba(0, 0, 0, 0.1);
+        box-shadow: var(--shadow-lg);
         text-decoration: none;
-        color: white !important;
+        color: white;
     }
     
-    .article-link {
-        display: inline-block;
-        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-        color: white !important;
-        padding: 0.5rem 1rem;
-        border-radius: 6px;
-        text-decoration: none;
-        font-weight: 500;
-        margin: 0.25rem;
-        transition: all 0.3s ease;
-        font-size: 0.9rem;
+    .action-button:active {
+        transform: translateY(0);
     }
     
-    .article-link:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 4px 8px -2px rgba(0, 0, 0, 0.1);
-        text-decoration: none;
-        color: white !important;
+    .action-button.secondary {
+        background: linear-gradient(135deg, var(--accent-green) 0%, var(--success-green) 100%);
     }
     
-    /* Metrics */
+    .action-button.outline {
+        background: transparent;
+        border: 2px solid var(--primary-blue);
+        color: var(--primary-blue);
+    }
+    
+    .action-button.outline:hover {
+        background: var(--primary-blue);
+        color: white;
+    }
+    
+    /* Metric Cards */
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin: 1.5rem 0;
+    }
+    
     .metric-card {
         background: white;
+        border-radius: var(--border-radius);
+        border: 1px solid var(--gray-200);
         padding: 1.5rem;
-        border-radius: 12px;
-        border: 1px solid #e5e7eb;
         text-align: center;
-        box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-        margin: 0.5rem;
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .metric-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--primary-blue);
     }
     
     .metric-value {
+        font-family: 'Inter', sans-serif;
         font-size: 2.5rem;
-        font-weight: 700;
-        color: #1e3a8a;
+        font-weight: 800;
+        color: var(--primary-blue);
         margin-bottom: 0.5rem;
+        line-height: 1;
     }
     
     .metric-label {
-        font-size: 0.9rem;
-        color: #6b7280;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.875rem;
+        color: var(--gray-600);
         font-weight: 500;
         text-transform: uppercase;
         letter-spacing: 0.05em;
     }
     
-    /* Progress bars */
-    .stProgress > div > div > div > div {
-        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-        border-radius: 4px;
+    .metric-change {
+        font-size: 0.75rem;
+        margin-top: 0.5rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 20px;
+        display: inline-block;
     }
     
-    /* Sidebar improvements */
-    .css-1d391kg {
-        background-color: #f8fafc;
+    .metric-change.positive {
+        background: #dcfce7;
+        color: #15803d;
     }
     
-    /* Tables */
-    .dataframe {
-        border-radius: 8px;
-        overflow: hidden;
-        box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    }
-    
-    /* Feature highlight box */
-    .feature-box {
-        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
-        border: 2px solid #0ea5e9;
-        border-radius: 12px;
+    /* Configuration Panel */
+    .config-panel {
+        background: var(--gray-50);
+        border-radius: var(--border-radius);
+        border: 1px solid var(--gray-200);
         padding: 1.5rem;
         margin: 1rem 0;
-        text-align: center;
     }
     
-    .feature-title {
-        font-size: 1.2rem;
+    .config-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        align-items: end;
+    }
+    
+    .config-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .config-label {
+        font-family: 'Inter', sans-serif;
+        font-size: 0.875rem;
         font-weight: 600;
-        color: #0c4a6e;
-        margin-bottom: 0.5rem;
+        color: var(--gray-700);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
     }
     
-    .feature-description {
-        color: #0369a1;
-        font-size: 0.95rem;
-        line-height: 1.5;
-    }
-    
-    /* URL Input Styling */
+    /* Input Styling */
     .stTextInput > div > div > input {
-        font-size: 1.2rem !important;
-        padding: 1rem !important;
-        border-radius: 12px !important;
-        border: 2px solid #e5e7eb !important;
-        text-align: center !important;
+        font-family: 'Inter', sans-serif;
+        font-size: 1rem !important;
+        padding: 0.875rem 1rem !important;
+        border-radius: var(--border-radius) !important;
+        border: 2px solid var(--gray-200) !important;
+        background: white !important;
+        transition: var(--transition) !important;
     }
     
     .stTextInput > div > div > input:focus {
-        border-color: #3b82f6 !important;
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
+        border-color: var(--primary-blue) !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1) !important;
+        outline: none !important;
+    }
+    
+    .stSelectbox > div > div > div {
+        border-radius: var(--border-radius) !important;
+        border: 2px solid var(--gray-200) !important;
+    }
+    
+    /* Provider Status */
+    .provider-status {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin: 1rem 0;
+    }
+    
+    .provider-chip {
+        padding: 0.375rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+    }
+    
+    .provider-chip.active {
+        background: #dcfce7;
+        color: #15803d;
+    }
+    
+    .provider-chip.inactive {
+        background: #fef2f2;
+        color: #dc2626;
+    }
+    
+    /* Analysis Results */
+    .result-container {
+        background: white;
+        border-radius: var(--border-radius);
+        border: 1px solid var(--gray-200);
+        overflow: hidden;
+        margin: 1rem 0;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .result-header {
+        background: var(--gray-50);
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--gray-200);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    
+    .result-content {
+        padding: 1.5rem;
+    }
+    
+    /* Article Cards */
+    .article-card {
+        background: white;
+        border: 1px solid var(--gray-200);
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .article-card:hover {
+        border-color: var(--primary-blue);
+        box-shadow: var(--shadow-md);
+    }
+    
+    .article-title {
+        font-family: 'Inter', sans-serif;
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--gray-800);
+        margin-bottom: 0.75rem;
+        line-height: 1.4;
+    }
+    
+    .article-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        font-size: 0.875rem;
+        color: var(--gray-600);
+    }
+    
+    .theme-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin: 1rem 0;
+    }
+    
+    .theme-tag {
+        background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        transition: var(--transition);
+    }
+    
+    .theme-tag:hover {
+        transform: scale(1.05);
+    }
+    
+    /* Progress Enhancement */
+    .stProgress > div > div > div > div {
+        background: linear-gradient(90deg, var(--primary-blue) 0%, var(--accent-green) 100%);
+        border-radius: 4px;
+        transition: var(--transition);
+    }
+    
+    /* Sidebar Improvements */
+    .css-1d391kg {
+        background: var(--gray-50);
+        border-right: 1px solid var(--gray-200);
+    }
+    
+    /* Footer */
+    .platform-footer {
+        background: var(--gray-800);
+        color: white;
+        padding: 2rem;
+        border-radius: var(--border-radius);
+        margin-top: 3rem;
+        text-align: center;
+    }
+    
+    .platform-footer a {
+        color: var(--accent-green);
+        text-decoration: none;
+        transition: var(--transition);
+    }
+    
+    .platform-footer a:hover {
+        color: white;
+        text-decoration: underline;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .main-header {
+            font-size: 2rem;
+        }
+        
+        .header-badges {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .config-row {
+            grid-template-columns: 1fr;
+        }
+        
+        .metrics-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+        width: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+        background: var(--gray-100);
+        border-radius: 4px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+        background: var(--gray-300);
+        border-radius: 4px;
+        transition: var(--transition);
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--gray-400);
     }
 </style>
 """, unsafe_allow_html=True)
@@ -272,7 +602,16 @@ def initialize_session_state():
 
 def create_api_key_sidebar():
     """Create sidebar for API key configuration"""
-    st.sidebar.markdown("## 🔑 API Key Configuration")
+    st.sidebar.markdown("""
+    <div class="section-header">
+        <div class="section-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+            KEY
+        </div>
+        <div>
+            <div class="section-title" style="font-size: 1.1rem;">API Configuration</div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
     
     # API Key input section
     st.sidebar.markdown("### Enter Your API Keys")
@@ -312,45 +651,67 @@ def create_api_key_sidebar():
     configured_keys = [provider for provider, key in api_keys.items() if key]
     
     if configured_keys:
-        st.sidebar.success(f"✅ Configured: {', '.join(configured_keys).upper()}")
+        st.sidebar.markdown(f"""
+        <div class="status-card success" style="margin: 0.5rem 0; padding: 0.75rem;">
+            <strong>Active Providers:</strong> {', '.join(configured_keys).upper()}
+        </div>
+        """, unsafe_allow_html=True)
     else:
-        st.sidebar.warning("⚠️ No API keys configured. Will use keyword extraction.")
+        st.sidebar.markdown("""
+        <div class="status-card warning" style="margin: 0.5rem 0; padding: 0.75rem;">
+            <strong>No API keys configured.</strong> Will use keyword extraction mode.
+        </div>
+        """, unsafe_allow_html=True)
     
     # API Key Information
-    with st.sidebar.expander("📋 How to Get API Keys", expanded=False):
+    with st.sidebar.expander("API Key Setup Guide", expanded=False):
         st.markdown("""
-        <div style="text-align: center; margin-bottom: 1rem;">
-            <h4 style="color: #1f2937; margin-bottom: 1rem;">🚀 Get Your API Keys</h4>
+        <div class="section-header" style="border: none; padding: 0; margin-bottom: 1rem;">
+            <div class="section-icon" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">
+                API
+            </div>
+            <div>
+                <div class="section-title" style="font-size: 1rem;">Get Your API Keys</div>
+            </div>
         </div>
         """, unsafe_allow_html=True)
         
         # OpenAI
         st.markdown("""
         <div style="background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
-            <h5 style="color: #1e40af; margin-bottom: 0.5rem;">🔵 OpenAI (Best Quality)</h5>
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <div class="section-icon" style="background: #1e40af; width: 1.5rem; height: 1.5rem; font-size: 0.75rem;">AI</div>
+                <h5 style="color: #1e40af; margin: 0;">OpenAI (Best Quality)</h5>
+            </div>
             <p style="color: #374151; font-size: 0.9rem; margin-bottom: 0.5rem;">Premium AI models with excellent results</p>
-            <a href="https://platform.openai.com/api-keys" target="_blank" class="api-link">Get OpenAI API Key</a>
-            <p style="color: #dc2626; font-size: 0.8rem; margin-top: 0.5rem;">⚠️ Requires payment method</p>
+            <a href="https://platform.openai.com/api-keys" target="_blank" class="action-button" style="font-size: 0.8rem; padding: 0.5rem 1rem;">Get OpenAI API Key</a>
+            <p style="color: #dc2626; font-size: 0.8rem; margin-top: 0.5rem;"><strong>Note:</strong> Requires payment method</p>
         </div>
         """, unsafe_allow_html=True)
         
         # Gemini
         st.markdown("""
         <div style="background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
-            <h5 style="color: #166534; margin-bottom: 0.5rem;">🟢 Google Gemini (Free Tier)</h5>
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <div class="section-icon" style="background: #166534; width: 1.5rem; height: 1.5rem; font-size: 0.75rem;">GM</div>
+                <h5 style="color: #166534; margin: 0;">Google Gemini (Free Tier)</h5>
+            </div>
             <p style="color: #374151; font-size: 0.9rem; margin-bottom: 0.5rem;">Fast and accurate with generous free limits</p>
-            <a href="https://aistudio.google.com/app/apikey" target="_blank" class="api-link" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">Get Gemini API Key</a>
-            <p style="color: #16a34a; font-size: 0.8rem; margin-top: 0.5rem;">✅ Generous free tier available</p>
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" class="action-button secondary" style="font-size: 0.8rem; padding: 0.5rem 1rem;">Get Gemini API Key</a>
+            <p style="color: #16a34a; font-size: 0.8rem; margin-top: 0.5rem;"><strong>Free:</strong> Generous free tier available</p>
         </div>
         """, unsafe_allow_html=True)
         
         # OpenRouter
         st.markdown("""
         <div style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
-            <h5 style="color: #92400e; margin-bottom: 0.5rem;">🟡 OpenRouter (Open Source)</h5>
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <div class="section-icon" style="background: #92400e; width: 1.5rem; height: 1.5rem; font-size: 0.75rem;">OR</div>
+                <h5 style="color: #92400e; margin: 0;">OpenRouter (Open Source)</h5>
+            </div>
             <p style="color: #374151; font-size: 0.9rem; margin-bottom: 0.5rem;">Access to various open-source models</p>
-            <a href="https://openrouter.ai/keys" target="_blank" class="api-link" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">Get OpenRouter API Key</a>
-            <p style="color: #d97706; font-size: 0.8rem; margin-top: 0.5rem;">💰 Pay-per-use pricing</p>
+            <a href="https://openrouter.ai/keys" target="_blank" class="action-button" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); font-size: 0.8rem; padding: 0.5rem 1rem;">Get OpenRouter API Key</a>
+            <p style="color: #d97706; font-size: 0.8rem; margin-top: 0.5rem;"><strong>Pricing:</strong> Pay-per-use pricing</p>
         </div>
         """, unsafe_allow_html=True)
     
@@ -360,7 +721,17 @@ def create_simple_sidebar():
     """Create simplified sidebar with just advanced options"""
     
     # Advanced options (collapsed by default)
-    with st.sidebar.expander("🔧 Advanced Options", expanded=False):
+    with st.sidebar.expander("Advanced Configuration", expanded=False):
+        st.markdown("""
+        <div class="section-header" style="border: none; padding: 0; margin-bottom: 1rem;">
+            <div class="section-icon" style="background: linear-gradient(135deg, #6b7280, #4b5563);">
+                ADV
+            </div>
+            <div>
+                <div class="section-title" style="font-size: 1rem;">Performance Settings</div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
         request_delay = st.slider(
             "Request Delay (seconds)",
             min_value=0.5,
@@ -757,7 +1128,7 @@ def create_theme_clustering_analysis(results, api_keys):
                     'cluster_names': cluster_names,
                     'theme_counts': theme_counts,
                     'n_clusters': len(clusters),
-                    'clustering_method': 'Hierarchical',
+                    'clustering_method': 'Hierarchical (Advanced)',
                     'advanced_metrics': {
                         'total_themes': len(unique_themes),
                         'outliers': 0,
@@ -1608,15 +1979,35 @@ def main():
     """Main Streamlit application"""
     initialize_session_state()
     
-    # Compact Header
-    col1, col2 = st.columns([3, 1])
-    with col1:
-        st.markdown('<h1 class="main-header" style="margin-bottom: 0.5rem;">🧠 Theme Extraction System</h1>', unsafe_allow_html=True)
-        st.markdown('<p class="sub-header" style="margin-bottom: 1rem;">AI-powered theme extraction from any website</p>', unsafe_allow_html=True)
+    # Modern Platform Header
+    st.markdown("""
+    <div class="platform-header">
+        <h1 class="main-header">AI Theme Extraction Platform</h1>
+        <p class="header-subtitle">Intelligent content analysis and theme discovery from any website</p>
+        <div class="header-badges">
+            <div class="feature-badge">
+                <span style="font-weight: 600;">AI</span>
+                <span>Powered</span>
+            </div>
+            <div class="feature-badge">
+                <span style="font-weight: 600;">Multi</span>
+                <span>Provider</span>
+            </div>
+            <div class="feature-badge">
+                <span style="font-weight: 600;">Real</span>
+                <span>Time</span>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
     
-    with col2:
-        if not ADVANCED_ANALYTICS_AVAILABLE or not ADVANCED_CLUSTERING_AVAILABLE:
-            st.info("ℹ️ Streamlined Mode")
+    # Status indicator
+    if not ADVANCED_ANALYTICS_AVAILABLE or not ADVANCED_CLUSTERING_AVAILABLE:
+        st.markdown("""
+        <div class="status-card info">
+            <strong>Streamlined Mode:</strong> Running with core features for optimal performance
+        </div>
+        """, unsafe_allow_html=True)
     
     # Sidebar configuration
     api_keys = create_api_key_sidebar()
@@ -1632,73 +2023,89 @@ def main():
         **advanced_config
     }
     
-    # Compact Analysis Configuration Section
-    st.markdown('<h3 class="section-header">🚀 Quick Start Analysis</h3>', unsafe_allow_html=True)
+    # Analysis Configuration Section
+    st.markdown("""
+    <div class="section-container">
+        <div class="section-header">
+            <div class="section-icon" style="background: linear-gradient(135deg, #2563eb, #3b82f6);">
+                START
+            </div>
+            <div>
+                <div class="section-title">Quick Start Analysis</div>
+                <div class="section-description">Configure your analysis parameters and begin theme extraction</div>
+            </div>
+        </div>
+    """, unsafe_allow_html=True)
     
-    # Create a compact configuration section
-    config_container = st.container()
-    with config_container:
-        # URL Input Row
-        st.markdown("**🌐 Website URL:**")
-        url_input = st.text_input(
-            label="Website URL",
-            value=config.get('url', ''),
-            placeholder="https://www.example.com",
-            help="Enter the full URL including https://",
-            key="main_url_input",
+    # URL Input Row
+    st.markdown("""
+    <div class="config-label">
+        <div class="section-icon" style="background: linear-gradient(135deg, #10b981, #059669); width: 1.5rem; height: 1.5rem; font-size: 0.75rem;">URL</div>
+        Website URL
+    </div>
+    """, unsafe_allow_html=True)
+    url_input = st.text_input(
+        label="Website URL",
+        value=config.get('url', ''),
+        placeholder="https://www.example.com",
+        help="Enter the full URL including https://",
+        key="main_url_input",
+        label_visibility="collapsed"
+    )
+    
+    # Update config with the new URL
+    if url_input:
+        config['url'] = url_input
+    
+    # Configuration Options in 3 columns
+    col1, col2, col3 = st.columns(3)
+    
+    with col1:
+        st.markdown("**Articles:**")
+        config['max_articles'] = st.selectbox(
+            "Number of articles",
+            options=[10, 25, 50, 100],
+            index=1,
             label_visibility="collapsed"
         )
+    
+    with col2:
+        st.markdown("**Scope:**")
+        config['restrict_to_section'] = st.checkbox(
+            "Section only",
+            value=config.get('restrict_to_section', False),
+            help="Only analyze articles from the same URL path/section"
+        )
+    
+    with col3:
+        st.markdown("**Provider:**")
+        provider_options = ["Auto"] + [p.upper() for p in config.get('available_providers', ['openai', 'gemini', 'openrouter'])]
+        config['preferred_provider'] = st.selectbox(
+            "LLM Provider",
+            options=provider_options,
+            index=0,
+            label_visibility="collapsed"
+        ).lower()
+    
+    # Analysis button
+    if url_input:
+        st.markdown("---")
+        start_analysis = st.button(
+            "Start Theme Analysis",
+            use_container_width=True,
+            type="primary"
+        )
         
-        # Update config with the new URL
-        if url_input:
-            config['url'] = url_input
-        
-        # Configuration Options in 3 columns
-        col1, col2, col3 = st.columns(3)
-        
-        with col1:
-            st.markdown("**📊 Articles:**")
-            config['max_articles'] = st.selectbox(
-                "Number of articles",
-                options=[10, 25, 50, 100],
-                index=1,
-                label_visibility="collapsed"
-            )
-        
-        with col2:
-            st.markdown("**⚙️ Scope:**")
-            config['restrict_to_section'] = st.checkbox(
-                "Section only",
-                value=config.get('restrict_to_section', False),
-                help="Only analyze articles from the same URL path/section"
-            )
-        
-        with col3:
-            st.markdown("**🤖 Provider:**")
-            provider_options = ["Auto"] + [p.upper() for p in config.get('available_providers', ['openai', 'gemini', 'openrouter'])]
-            config['preferred_provider'] = st.selectbox(
-                "LLM Provider",
-                options=provider_options,
-                index=0,
-                label_visibility="collapsed"
-            ).lower()
-        
-        # Analysis button
-        if url_input:
-            st.markdown("---")
-            start_analysis = st.button(
-                "🚀 Start Theme Analysis",
-                use_container_width=True,
-                type="primary"
-            )
-            
-            if start_analysis:
-                # Store that analysis was started from main button
-                st.session_state.start_analysis_main = True
-                st.rerun()
-        else:
-            st.markdown("---")
-            st.info("👆 Enter a website URL above to start analysis")
+        if start_analysis:
+            # Store that analysis was started from main button
+            st.session_state.start_analysis_main = True
+            st.rerun()
+    else:
+        st.markdown("---")
+        st.info("Enter a website URL above to start analysis")
+    
+    # Close the section container
+    st.markdown("</div>", unsafe_allow_html=True)
     
     # Main content area
     if not config['url']:
