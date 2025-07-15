@@ -1,0 +1,275 @@
+target_website:
+  base_url: ""  # Will be set by user input or command line argument
+  max_articles: 50  # Default number of articles to scrape
+  request_delay: 1.0
+  timeout: 10
+  restrict_to_section: false  # Whether to restrict scraping to the same URL path/section
+  
+  # URL filtering patterns
+  url_patterns:
+    include: []  # Empty means include all URLs that pass other filters
+    exclude: []  # Additional custom exclude patterns
+  
+  # Advanced article filtering
+  article_filtering:
+    # Enable content validation (checks if page actually contains article content)
+    validate_content: true
+    
+    # Minimum content length for articles (in characters)
+    min_content_length: 200
+    
+    # Maximum navigation-to-content ratio (0.5 = 50% navigation content allowed)
+    max_navigation_ratio: 0.5
+    
+    # URL patterns that indicate section pages (not articles)
+    section_endings:
+      - "/category/"
+      - "/categories/"
+      - "/section/"
+      - "/sections/"
+      - "/tag/"
+      - "/tags/"
+      - "/archive/"
+      - "/archives/"
+    
+    # URL substrings that indicate non-article pages
+    section_substrings:
+      - "/search"
+      - "/login"
+      - "/register"
+      - "/subscribe"
+      - "/donate"
+      - "/about"
+      - "/contact"
+      - "/privacy"
+      - "/terms"
+      - "/sitemap"
+      - "/help"
+      - "/support"
+      - "/faq"
+      - "/careers"
+      - "/advertise"
+      - "/newsletter"
+      - "/membership"
+      - "/join"
+      - "/signup"
+      - "/signin"
+      - "/logout"
+      - "/account"
+      - "/profile"
+      - "/settings"
+      - "/preferences"
+      - "/unsubscribe"
+      - "/legal"
+      - "/disclaimer"
+      - "/accessibility"
+      - "/cookie"
+      - "/gdpr"
+      - "/ccpa"
+      - "/feedback"
+      - "/report"
+      - "/error"
+      - "/404"
+      - "/500"
+      - "/maintenance"
+      - "/api/"
+      - "/admin/"
+      - "/wp-admin/"
+      - "/wp-login"
+      - "/category/"
+      - "/tag/"
+      - "/author/"
+      - "/archive/"
+      - "/page/"
+      - "/share/"
+      - "/social/"
+      - "/games/"
+      - "/puzzles/"
+      - "/calculator/"
+      - "/tool/"
+      - "/widget/"
+    
+    # URL patterns that indicate actual articles
+    article_indicators:
+      - "/article/"
+      - "/story/"
+      - "/news/"
+      - "/blog/"
+      - "/post/"
+      - "/content/"
+      - "/read/"
+      - "/202"  # Date patterns (2020s)
+      - "/2023/"
+      - "/2024/"
+      - "/2025/"
+      - "/2026/"
+      - "/tips/"
+      - "/advice/"
+      - "/guide/"
+      - "/how-to/"
+      - "/tutorial/"
+      - "/review/"
+      - "/analysis/"
+      - "/opinion/"
+      - "/commentary/"
+      - "/feature/"
+      - "/report/"
+      - "/interview/"
+      - "/research/"
+      - "/study/"
+
+# Content extraction settings
+content_extraction:
+  selectors:
+    title:
+      - "h1"
+      - "title"
+      - ".headline"
+      - ".article-title"
+      - ".post-title"
+    content:
+      - "article"
+      - ".content"
+      - "main"
+      - ".article-body"
+      - ".post-content"
+      - ".entry-content"
+      - ".story-body"
+      - "[role='main']"
+      - "[role='article']"
+    author:
+      - ".author"
+      - ".byline"
+      - ".writer"
+      - ".journalist"
+      - "[rel='author']"
+    publish_date:
+      - ".date"
+      - "time"
+      - ".published"
+      - ".post-date"
+      - ".article-date"
+      - "[datetime]"
+    category:
+      - ".category"
+      - ".section"
+      - ".topic"
+      - ".tag"
+      - ".breadcrumb"
+  
+  cleaning:
+    remove_ads: true
+    remove_navigation: true
+    remove_comments: true
+    remove_social_sharing: true
+    min_content_length: 100
+    max_content_length: 10000
+
+# LLM configuration
+llm:
+  preferred_provider: "auto"  # auto, openai, gemini, openrouter
+  
+  api_keys:
+    openai: ""  # Set in .env file or environment variable
+    gemini: ""  # Set in .env file or environment variable
+    openrouter: ""  # Set in .env file or environment variable
+  
+  openai:
+    model: "gpt-3.5-turbo"
+    max_tokens: 500
+    temperature: 0.3
+  
+  gemini:
+    model: "gemini-2.0-flash-exp"
+    max_tokens: 500
+    temperature: 0.3
+  
+  openrouter:
+    max_tokens: 500
+    temperature: 0.3
+    models:
+      primary: "meta-llama/llama-3.1-8b-instruct"
+      fallback: "mistralai/mistral-7b-instruct"
+  
+  prompts:
+    theme_extraction: |
+      Analyze the following article and extract 3-5 high-level themes that capture the main concepts and ideas.
+
+      Article Title: {title}
+
+      Article Content: {content}
+
+      Instructions:
+      - Extract 3-5 themes that are conceptual and semantic, not just topical
+      - Each theme should be 6-15 words and human-readable
+      - Focus on the "big ideas" and underlying concepts
+      - Themes should be useful for trend analysis and executive briefings
+      - Avoid repetitive or overly specific themes
+
+      IMPORTANT: Return ONLY the themes as a JSON array of strings. Do not include any explanatory text, headers, or instructions in your response.
+
+      Example format:
+      ["theme 1", "theme 2", "theme 3"]
+
+# Output configuration
+output:
+  formats:
+    - "json"
+    - "csv"
+  
+  json:
+    filename: "theme_analysis_report.json"
+    include_raw_content: false
+    pretty_print: true
+  
+  csv:
+    filename: "theme_analysis_report.csv"
+    include_content_preview: true
+    max_content_preview_length: 200
+  
+  pptx:
+    filename: "theme_analysis_presentation.pptx"
+    include_charts: true
+    max_themes_per_slide: 5
+
+# Advanced analytics configuration
+advanced_analytics:
+  enabled: true
+  
+  clustering:
+    k_means:
+      n_clusters: 5
+      max_iter: 300
+    
+    hierarchical:
+      n_clusters: 5
+      linkage: "ward"
+    
+    dbscan:
+      eps: 0.5
+      min_samples: 5
+    
+    spectral:
+      n_clusters: 5
+  
+  visualizations:
+    word_cloud:
+      enabled: true
+      max_words: 100
+      width: 800
+      height: 400
+    
+    theme_network:
+      enabled: true
+      min_similarity: 0.1
+      layout: "spring"
+    
+    cluster_plots:
+      enabled: true
+      plot_types: ["hierarchical_dendrogram"]
+
+# Logging configuration
+logging:
+  level: "WARNING"  # DEBUG, INFO, WARNING, ERROR - Only show warnings and errors to user
+  file: "theme_analysis.log"
+  console: true 
