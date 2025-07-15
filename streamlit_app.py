@@ -1360,7 +1360,7 @@ def display_analysis_results(results):
     # Summary statistics
     st.markdown("## Analysis Summary")
     
-    col1, col2, col3, col4 = st.columns(4)
+    col1, col2, col3 = st.columns(3)
     
     with col1:
         st.metric("Total Articles", results.total_articles)
@@ -1370,17 +1370,12 @@ def display_analysis_results(results):
         st.metric("Successful Extractions", successful_articles)
     
     with col3:
-        if results.theme_analysis and results.theme_analysis.get('top_themes'):
-            unique_themes = len(results.theme_analysis['top_themes'])
-            st.metric("Unique Themes", unique_themes)
-    
-    with col4:
         if results.articles:
             avg_word_count = sum(a.word_count or 0 for a in results.articles) / len(results.articles)
             st.metric("Avg Word Count", f"{avg_word_count:.0f}")
     
     # Theme analysis chart
-    st.markdown("## 📈 Theme Analysis")
+    st.markdown("## Theme Analysis")
     
     chart = create_theme_analysis_charts(results)
     if chart:
@@ -1389,7 +1384,7 @@ def display_analysis_results(results):
         st.info("No theme data available for visualization")
     
     # Word cloud
-    st.markdown("## ☁️ Theme Word Cloud")
+    st.markdown("## Theme Word Cloud")
     
     word_cloud_img = create_word_cloud(results)
     if word_cloud_img:
